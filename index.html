@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CISC3017 生物信息學 · 機器學習實驗互動教學手冊</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="lang-zh">
+  <a class="skip zh" href="#content">跳到正文</a>
+  <a class="skip en" href="#content">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="index.html">
+      <span class="code">CISC3017</span>
+      <div>
+        <strong class="zh">機器學習實驗互動手冊</strong>
+        <strong class="en">Machine Learning Lab Manual</strong>
+        <small class="zh">澳門大學 · 生物信息學（Week 7–8）</small>
+        <small class="en">Bioinformatics · University of Macau (Week 7–8)</small>
+      </div>
+    </a>
+    <nav class="links" aria-label="Main navigation">
+      <a class="here" href="index.html"><span class="zh">總覽</span><span class="en">Overview</span></a>
+      <a href="exercise5.html"><span class="zh">練習五 · 表格</span><span class="en">Exercise 5</span></a>
+      <a href="exercise6.html"><span class="zh">練習六 · 影像</span><span class="en">Exercise 6</span></a>
+      <a href="cheatsheet.html"><span class="zh">速查與排雷</span><span class="en">Cheat Sheet</span></a>
+      <a href="script.html"><span class="zh">完整講稿</span><span class="en">Spoken Script</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh">繁體中文</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <p class="toc-title"><span class="zh">本頁目錄</span><span class="en">On This Page</span></p>
+      <a href="#roadmap"><span class="zh">學習路線圖</span><span class="en">Learning Roadmap</span></a>
+      <a href="#compare"><span class="zh">練習五 vs 練習六</span><span class="en">Ex 5 vs Ex 6</span></a>
+      <a href="#tools"><span class="zh">七大軟體工具總覽</span><span class="en">Software Setup</span></a>
+      <a href="#videos"><span class="zh">六段課程錄影索引</span><span class="en">Six Recordings Map</span></a>
+      <a href="#highlights"><span class="zh">核心結論速覽</span><span class="en">Key Takeaways</span></a>
+      <a href="#report"><span class="zh">作業報告繳交清單</span><span class="en">What to Hand In</span></a>
+    </aside>
+
+    <main id="content">
+      <section class="hero">
+        <p class="kicker">Week 7–8 · Machine Learning for Bioinformatics</p>
+        <h1 class="zh">從結構化醫療表格，到病理切片影像分析</h1>
+        <h1 class="en">From Structured Clinical Tables to Whole-Slide Pathology Images</h1>
+        <p class="lede zh">
+          這份教學網站完整整理澳門大學 <strong>CISC3017</strong>（Simon James Fong 教授於 UMMoodle 發布的 6 段示範錄影，共約 8.5 小時）。我們把每一個滑鼠點擊、參數設定、報錯排雷、數學公式與臨床解釋都寫得像「手把手家教」一樣清楚——零基礎也能一次跟完並寫出高分報告。
+        </p>
+        <p class="lede en">
+          A complete, step-by-step interactive manual distilled from Simon James Fong’s six CISC3017 UMMoodle demo recordings (~8.5 hours). Every click path, exact parameter, common pitfall, verified formula, and clinical takeaway is laid out clearly so you can reproduce the labs smoothly and write a strong report.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="exercise5.html">
+            <span class="zh">▶ 開始練習五（結構化表格）</span>
+            <span class="en">▶ Start Exercise 5 (Tables)</span>
+          </a>
+          <a class="btn btn-ghost" href="exercise6.html">
+            <span class="zh">🔬 進入練習六（病理影像與 QuPath）</span>
+            <span class="en">🔬 Go to Exercise 6 (Images &amp; QuPath)</span>
+          </a>
+          <a class="btn btn-ghost" href="cheatsheet.html">
+            <span class="zh">🛠 排雷 FAQ 與報告範本</span>
+            <span class="en">🛠 Troubleshooting &amp; Templates</span>
+          </a>
+        </div>
+      </section>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val">2</div>
+          <div class="stat-lbl"><span class="zh">大實戰模組（表格 + 影像）</span><span class="en">Core Lab Modules</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">6 <span style="font-size:15px">段</span></div>
+          <div class="stat-lbl"><span class="zh">8 小時 25 分錄影精華</span><span class="en">8h 25m Recordings Mapped</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">31</div>
+          <div class="stat-lbl"><span class="zh">高清截圖（點擊可放大）</span><span class="en">Zoomable Screenshots</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">2 <span style="font-size:15px">款</span></div>
+          <div class="stat-lbl"><span class="zh">互動計算器（混淆矩陣 / QuPath）</span><span class="en">Interactive Calculators</span></div>
+        </div>
+      </div>
+
+      <div class="note intuition">
+        <p>
+          <strong class="tag zh">💡 最佳使用方式</strong>
+          <strong class="tag en">💡 How to Use This Manual</strong>
+          <span class="zh">
+            所有截圖都支援<strong>點擊放大</strong>查看按鈕與文字細節。建議先看本頁了解全局，再依序打開「練習五」與「練習六」一邊看網頁的點擊路徑、一邊在自己電腦操作 UMMoodle 下載的資料集。作業說明已明確表示：<strong>你的準確率或細胞計數可以和老師示範略有不同</strong>，評分看重的是你能不能用自己的截圖和邏輯把結果解釋清楚！
+          </span>
+          <span class="en">
+            Click any screenshot to zoom in full-screen. Read this overview first, then follow Exercise 5 and Exercise 6 alongside your own copy of the UMMoodle datasets. The homework sheet explicitly notes that your exact numbers may differ slightly from the video — marks are awarded for understanding and reasoning, not copying every decimal.
+          </span>
+        </p>
+      </div>
+
+      <h2 id="roadmap">
+        <span class="section-badge">01</span>
+        <span class="zh">一張圖看懂整個學習路線</span>
+        <span class="en">Visual Learning Roadmap</span>
+      </h2>
+      <p class="zh">這兩週的實驗核心，是帶你體驗生物醫學資料的兩種世界：<strong>已經整理成 Excel 欄位的表格資料</strong>，以及<strong>只有像素、必須先找物件或讓神經網路讀圖的病理影像</strong>。</p>
+      <p class="en">These two weeks contrast the two worlds of biomedical data: tidy feature tables already structured into columns, and raw pixel images where you must either detect cells or train neural networks.</p>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 840 250" width="840" height="250" role="img" aria-label="CISC3017 Learning Roadmap">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#5a6772"/>
+            </marker>
+          </defs>
+          <!-- Row 1: Exercise 5 -->
+          <rect x="10" y="16" width="145" height="92" rx="12" fill="#e8f1f4" stroke="#143642" stroke-width="2"/>
+          <text x="82" y="42" text-anchor="middle" font-weight="700" font-size="13" fill="#143642">Exercise 5</text>
+          <text x="82" y="62" text-anchor="middle" font-size="12" fill="#34404a">結構化表格 (CSV/ARFF)</text>
+          <text x="82" y="81" text-anchor="middle" font-size="11" fill="#5a6772">肺癌 / 腎病 / 早期胃癌</text>
+          <text x="82" y="97" text-anchor="middle" font-size="10.5" fill="#0f766e">每一列 = 1 病人或病灶</text>
+
+          <line x1="157" y1="62" x2="188" y2="62" stroke="#5a6772" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="192" y="16" width="165" height="92" rx="12" fill="#ffffff" stroke="#1f5366" stroke-width="1.6"/>
+          <text x="274" y="40" text-anchor="middle" font-weight="700" font-size="12.5" fill="#143642">1. Weka (建模+篩選)</text>
+          <text x="274" y="59" text-anchor="middle" font-size="11" fill="#34404a">J48 決策樹 · 10折驗證</text>
+          <text x="274" y="76" text-anchor="middle" font-size="11" fill="#34404a">CFS / 卡方排序 · 3D 散點</text>
+          <text x="274" y="93" text-anchor="middle" font-size="11" fill="#34404a">離散化 → Apriori &amp; HotSpot</text>
+
+          <line x1="359" y1="62" x2="390" y2="62" stroke="#5a6772" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="394" y="16" width="165" height="92" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+          <text x="476" y="40" text-anchor="middle" font-weight="700" font-size="12.5" fill="#0f766e">2. SRplot &amp; RapidMiner</text>
+          <text x="476" y="59" text-anchor="middle" font-size="11" fill="#34404a">SRplot 線上相關係數熱圖</text>
+          <text x="476" y="76" text-anchor="middle" font-size="11" fill="#34404a">檢查特徵共線性 (p值星號)</text>
+          <text x="476" y="93" text-anchor="middle" font-size="11" fill="#34404a">RapidMiner 卡方權重與矩陣</text>
+
+          <line x1="561" y1="62" x2="592" y2="62" stroke="#5a6772" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="596" y="16" width="232" height="92" rx="12" fill="#e7f6ee" stroke="#1b6b46" stroke-width="2"/>
+          <text x="712" y="40" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1b6b46">3. Orange XAI 可解釋分析</text>
+          <text x="712" y="59" text-anchor="middle" font-size="11" fill="#34404a">Explain Model (高值/低值方向)</text>
+          <text x="712" y="76" text-anchor="middle" font-size="11" fill="#34404a">CN2 IF-THEN 規則歸納</text>
+          <text x="712" y="93" text-anchor="middle" font-size="11" fill="#1b6b46">交叉驗證對比 Tree vs CN2</text>
+
+          <!-- Row 2: Exercise 6 -->
+          <rect x="10" y="138" width="145" height="92" rx="12" fill="#fdf3e3" stroke="#9a5b13" stroke-width="2"/>
+          <text x="82" y="164" text-anchor="middle" font-weight="700" font-size="13" fill="#9a5b13">Exercise 6</text>
+          <text x="82" y="184" text-anchor="middle" font-size="12" fill="#34404a">非結構化影像 (WSI/JPG)</text>
+          <text x="82" y="203" text-anchor="middle" font-size="11" fill="#5a6772">Tumor_026.tif (2.5 GB)</text>
+          <text x="82" y="219" text-anchor="middle" font-size="10.5" fill="#9a5b13">物件 = 整圖 / 細胞 / 邊框</text>
+
+          <line x1="157" y1="184" x2="188" y2="184" stroke="#5a6772" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="192" y="138" width="165" height="92" rx="12" fill="#ffffff" stroke="#9a5b13" stroke-width="1.6"/>
+          <text x="274" y="162" text-anchor="middle" font-weight="700" font-size="12.5" fill="#9a5b13">Exp 1: 影像 / NN 分類</text>
+          <text x="274" y="181" text-anchor="middle" font-size="11" fill="#34404a">Kaggle / GitHub Notebook</text>
+          <text x="274" y="198" text-anchor="middle" font-size="11" fill="#34404a">或 Teachable Machine</text>
+          <text x="274" y="215" text-anchor="middle" font-size="11" fill="#34404a">Colab 五類癌症 NN 示範</text>
+
+          <line x1="359" y1="184" x2="390" y2="184" stroke="#5a6772" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="394" y="138" width="215" height="92" rx="12" fill="#f2ecfa" stroke="#5b3a8c" stroke-width="2"/>
+          <text x="501" y="162" text-anchor="middle" font-weight="700" font-size="12.5" fill="#5b3a8c">Exp 2: QuPath 四環轉移風險</text>
+          <text x="501" y="181" text-anchor="middle" font-size="11" fill="#34404a">畫 ROI 1 → 4 個封閉同心環</text>
+          <text x="501" y="198" text-anchor="middle" font-size="11" fill="#34404a">Cell Detection → RT / ANN / KNN</text>
+          <text x="501" y="215" text-anchor="middle" font-size="11" fill="#5b3a8c">內外相減 → 計算癌/免疫比例</text>
+
+          <line x1="611" y1="184" x2="642" y2="184" stroke="#5a6772" stroke-width="2" marker-end="url(#arr)"/>
+
+          <rect x="646" y="138" width="182" height="92" rx="12" fill="#ffffff" stroke="#5b3a8c" stroke-width="1.6"/>
+          <text x="737" y="162" text-anchor="middle" font-weight="700" font-size="12.5" fill="#5b3a8c">延伸: CVAT + Roboflow</text>
+          <text x="737" y="181" text-anchor="middle" font-size="11" fill="#34404a">匯出 9 張切片裁圖 (.jpg)</text>
+          <text x="737" y="198" text-anchor="middle" font-size="11" fill="#34404a">CVAT 標記 stem cancer cell</text>
+          <text x="737" y="215" text-anchor="middle" font-size="11" fill="#34404a">Roboflow 訓練目標檢測器</text>
+        </svg>
+      </div>
+
+      <h2 id="compare">
+        <span class="section-badge teal">02</span>
+        <span class="zh">練習五 vs 練習六：一分鐘看懂本質差異</span>
+        <span class="en">Exercise 5 vs Exercise 6 at a Glance</span>
+      </h2>
+      <div class="grid">
+        <article class="card accent-navy">
+          <h3><span class="zh">📊 練習五 · 結構化資料（Structured Data）</span><span class="en">📊 Exercise 5 · Structured Data</span></h3>
+          <p class="zh"><strong>核心輸入</strong>：三張現成的 CSV/ARFF 表格（肺癌問卷 800 筆、腎臟病化驗 300/600 筆、早期胃癌病灶形態 7,710 筆）。每一欄已經有明確名稱與數值。</p>
+          <p class="en"><strong>Input</strong>: Three ready-made CSV/ARFF tables (800 lung-cancer lifestyle records, 300/600 kidney lab panels, 7,710 gastric lesion measurements). Features already have names.</p>
+          <p class="zh"><strong>老師設定的三大問題</strong>：</p>
+          <p class="en"><strong>Three core questions</strong>:</p>
+          <ol>
+            <li><span class="zh"><strong>分類（Classification）</strong>：能不能建出分類模型預測新樣本？（J48 決策樹）</span><span class="en"><strong>Classification</strong>: Can we train a classifier to score unseen rows? (J48 tree)</span></li>
+            <li><span class="zh"><strong>關係（Relations，醫生視角）</strong>：哪些指標與疾病一起變動？（相關熱圖、Apriori/HotSpot 關聯規則）</span><span class="en"><strong>Relations (clinician view)</strong>: Which attributes co-occur with the disease? (heatmaps, Apriori/HotSpot)</span></li>
+            <li><span class="zh"><strong>重要性（Importance，資訊人視角）</strong>：哪些欄位能精簡、高值還是低值推高患病風險？（卡方、CFS、Orange Explain Model、CN2）</span><span class="en"><strong>Importance (CS view)</strong>: Which features can be pruned, and do high or low values drive risk? (Chi-squared, CFS, Orange XAI, CN2)</span></li>
+          </ol>
+          <p><a class="btn btn-navy btn-sm" href="exercise5.html"><span class="zh">前往練習五詳細教程 →</span><span class="en">Open Exercise 5 Guide →</span></a></p>
+        </article>
+
+        <article class="card accent-gold">
+          <h3><span class="zh">🔬 練習六 · 非結構化資料（Unstructured Data）</span><span class="en">🔬 Exercise 6 · Unstructured Data</span></h3>
+          <p class="zh"><strong>核心輸入</strong>：沒有欄位名稱的原始影像！包含整張影像分類，以及高達 <strong>2.5 GB</strong> 的乳癌全切片病理圖 <code>Tumor_026.tif</code>。</p>
+          <p class="en"><strong>Input</strong>: Raw images with no pre-named columns! Includes whole-image classification and a <strong>2.5 GB</strong> breast-cancer whole-slide H&amp;E image <code>Tumor_026.tif</code>.</p>
+          <p class="zh"><strong>三大任務層次</strong>：</p>
+          <p class="en"><strong>Three distinct tasks</strong>:</p>
+          <ol>
+            <li><span class="zh"><strong>實驗一（整圖 / 神經網路分類）</strong>：使用 Kaggle/GitHub 筆記本或 Teachable Machine，加上課堂示範的 Colab 五類癌症神經網路（BRCA/KIRC/LUAD/PRAD/COAD）。</span><span class="en"><strong>Experiment 1 (Image / NN Classification)</strong>: Kaggle/GitHub notebook or Teachable Machine, alongside the Colab 5-cancer neural network demo.</span></li>
+            <li><span class="zh"><strong>實驗二（QuPath 細胞偵測與四環轉移風險）</strong>：在切片畫出 4 個同心環，偵測數十萬個細胞，用 <strong>RT / ANN / KNN</strong> 三種分類器算出每環的<strong>癌細胞 vs 免疫細胞純比例</strong>！</span><span class="en"><strong>Experiment 2 (QuPath 4-Ring Metastasis Risk)</strong>: Draw 4 closed concentric rings, run cell detection, train <strong>RT / ANN / KNN</strong> classifiers, and compute pure-ring cancer:immune proportions.</span></li>
+            <li><span class="zh"><strong>第 3 段延伸（CVAT + Roboflow 目標檢測）</strong>：將切片裁成 9 張小圖，用 CVAT 畫框標註 <code>stem cancer cell</code>，再上傳 Roboflow 訓練物件偵測模型。</span><span class="en"><strong>Part 3 Extension (CVAT + Roboflow)</strong>: Export 9 slide crops, draw bounding boxes in CVAT (<code>stem cancer cell</code>), and train an object detector in Roboflow.</span></li>
+          </ol>
+          <p><a class="btn btn-navy btn-sm" href="exercise6.html"><span class="zh">前往練習六詳細教程 →</span><span class="en">Open Exercise 6 Guide →</span></a></p>
+        </article>
+      </div>
+
+      <h2 id="tools">
+        <span class="section-badge">03</span>
+        <span class="zh">七大軟體工具安裝與準備總表</span>
+        <span class="en">Software &amp; Environment Checklist</span>
+      </h2>
+      <p class="zh">開工前先確認需要裝哪些工具。多數軟體都是免費圖形介面（GUI），不需要自己從零寫程式。</p>
+      <p class="en">Most tools are free GUI or web-based applications—no coding from scratch required.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="zh">工具名稱</span><span class="en">Tool</span></th>
+              <th><span class="zh">適用練習</span><span class="en">Used In</span></th>
+              <th><span class="zh">取得方式</span><span class="en">Where to Get It</span></th>
+              <th><span class="zh">必做前置動作 / 提醒</span><span class="en">Required Extra Step</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Weka</strong></td>
+              <td><span class="zh">練習五</span><span class="en">Ex 5</span></td>
+              <td><a href="https://www.cs.waikato.ac.nz/ml/weka/" target="_blank" rel="noopener">waikato.ac.nz/ml/weka</a></td>
+              <td><span class="zh">打開 <kbd>Tools</kbd> → <kbd>Package manager</kbd>，搜尋並安裝 <code>hotSpot</code>，安裝完必須<strong>重開 Weka</strong>。</span><span class="en">Open <kbd>Tools</kbd> → <kbd>Package manager</kbd>, install <code>hotSpot</code>, then restart Weka.</span></td>
+            </tr>
+            <tr>
+              <td><strong>SRplot</strong></td>
+              <td><span class="zh">練習五</span><span class="en">Ex 5</span></td>
+              <td><a href="https://www.bioinformatics.com.cn/plot_basic_corrplot_corrlation_plot_082_en" target="_blank" rel="noopener">bioinformatics.com.cn</a></td>
+              <td><span class="zh">免安裝瀏覽器工具！注意欄位名稱不可含 <code># &lt; &gt; % ( )</code> 或中文，否則會報錯。</span><span class="en">Web-based, no install. Avoid special chars (<code># &lt; &gt; % ( )</code>) in column headers.</span></td>
+            </tr>
+            <tr>
+              <td><strong>RapidMiner Studio Free 10.2</strong></td>
+              <td><span class="zh">練習五</span><span class="en">Ex 5</span></td>
+              <td><a href="https://altair.com/altair-rapidminer" target="_blank" rel="noopener">Altair RapidMiner</a></td>
+              <td><span class="zh">每個資料夾已附 <code>.rmp</code> 流程檔；若開啟找不到老師 OneDrive 路徑，改用 <strong>Read CSV</strong> 讀自己電腦的檔案。</span><span class="en">Saved <code>.rmp</code> files are provided; replace professor’s repository path with <strong>Read CSV</strong> pointing to your local file.</span></td>
+            </tr>
+            <tr>
+              <td><strong>Orange Data Mining</strong></td>
+              <td><span class="zh">練習五</span><span class="en">Ex 5</span></td>
+              <td><a href="https://orangedatamining.com/" target="_blank" rel="noopener">orangedatamining.com</a></td>
+              <td><span class="zh">開啟 <code>features_explain.ows</code> 或 <code>rule_induction.ows</code> 後，務必在 File 元件裡把 <code>Class</code> 雙擊設為 <strong>Target</strong>！</span><span class="en">After opening <code>.ows</code> workflows, double-click <code>Class</code> in the File widget and set Role to <strong>Target</strong>!</span></td>
+            </tr>
+            <tr>
+              <td><strong>Google Colab / Teachable Machine</strong></td>
+              <td><span class="zh">練習六 Exp 1</span><span class="en">Ex 6 Exp 1</span></td>
+              <td><a href="https://colab.research.google.com/" target="_blank" rel="noopener">colab.research.google.com</a> · <a href="https://teachablemachine.withgoogle.com/" target="_blank" rel="noopener">Teachable Machine</a></td>
+              <td><span class="zh">雲端免安裝。作業優先推薦 Kaggle/GitHub 影像分類筆記本；Teachable Machine 允許但效果通常較弱。</span><span class="en">Browser-based. Prefer a Kaggle/GitHub image notebook; Teachable Machine is allowed with a performance caveat.</span></td>
+            </tr>
+            <tr>
+              <td><strong>QuPath 0.5.1</strong></td>
+              <td><span class="zh">練習六 Exp 2</span><span class="en">Ex 6 Exp 2</span></td>
+              <td><a href="https://qupath.github.io/" target="_blank" rel="noopener">qupath.github.io</a></td>
+              <td><span class="zh">建立專案時必須選擇一個<strong>完全空的資料夾</strong>；切片 <code>Tumor_026.tif</code>（2.5 GB）請從 <a href="https://bit.ly/tumour_026" target="_blank" rel="noopener">bit.ly/tumour_026</a> 下載。</span><span class="en">Project folder must be completely <strong>empty</strong>. Download <code>Tumor_026.tif</code> (~2.5 GB) from <a href="https://bit.ly/tumour_026" target="_blank" rel="noopener">bit.ly/tumour_026</a>.</span></td>
+            </tr>
+            <tr>
+              <td><strong>CVAT &amp; Roboflow</strong></td>
+              <td><span class="zh">練習六 Part 3</span><span class="en">Ex 6 Part 3</span></td>
+              <td><a href="https://app.cvat.ai/" target="_blank" rel="noopener">app.cvat.ai</a> · <a href="https://roboflow.com/" target="_blank" rel="noopener">roboflow.com</a></td>
+              <td><span class="zh">免費網頁帳號。先在 CVAT 畫矩形框標註細胞，再將標註好的圖片上傳 Roboflow 訓練物件偵測。</span><span class="en">Free web accounts. Draw bounding boxes in CVAT first, then upload annotated crops to Roboflow to train.</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="videos">
+        <span class="section-badge gold">04</span>
+        <span class="zh">六段課程錄影對照索引</span>
+        <span class="en">Index of the Six Recordings</span>
+      </h2>
+      <p class="zh">本手冊每一個數字與操作都直接對應老師在 UMMoodle 上的六段螢幕錄影（畫面時間為 2024 年 10 月），方便你隨時回查原片或跳轉講稿。</p>
+      <p class="en">Every number and click path in this manual is cross-checked against the six UMMoodle screen recordings (recorded Oct 2024).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="zh">錄影分段</span><span class="en">Recording</span></th>
+              <th><span class="zh">檔長（有效長度）</span><span class="en">Length (Actual Demo)</span></th>
+              <th><span class="zh">實際示範內容</span><span class="en">What Happens On Screen</span></th>
+              <th><span class="zh">快速跳轉</span><span class="en">Jump To</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Exercise 5 · Part 1</strong></td>
+              <td class="mono">1:41:16 (1:41:09)</td>
+              <td><span class="zh"><strong>肺癌完整示範</strong>：三大目標 → Weka（NumericToNominal、Remove ID、J48、CFS/卡方、3D 圖、Discretize、Apriori、HotSpot）→ SRplot → RapidMiner → Orange（Explain Model、CN2）。</span><span class="en"><strong>Lung cancer full walkthrough</strong>: 3 objectives → Weka (J48, CFS/Chi2, 3D, Discretize, Apriori, HotSpot) → SRplot → RapidMiner → Orange (Explain Model, CN2).</span></td>
+              <td><a href="exercise5.html#lung"><span class="zh">案例 A</span><span class="en">Case A</span></a> · <a href="script.html#e5p1"><span class="zh">講稿</span><span class="en">Script</span></a></td>
+            </tr>
+            <tr>
+              <td><strong>Exercise 5 · Part 2</strong></td>
+              <td class="mono">1:59:59 (59:52)</td>
+              <td><span class="zh"><strong>腎臟病化驗面板</strong>：同樣五套工具，重點觀察再平衡資料（600 筆 6 類）與血清學標記（Anti-PLA2R、C4、C3）。<em>註：59:52 後僅為靜止播放結束畫面，無新內容。</em></span><span class="en"><strong>Kidney disease lab panel</strong>: same 5 tools on rebalanced 6-class serology (Anti-PLA2R, C4, C3). <em>Note: footage after 59:52 is an idle end screen.</em></span></td>
+              <td><a href="exercise5.html#kidney"><span class="zh">案例 B</span><span class="en">Case B</span></a> · <a href="script.html#e5p2"><span class="zh">講稿</span><span class="en">Script</span></a></td>
+            </tr>
+            <tr>
+              <td><strong>Exercise 5 · Part 3</strong></td>
+              <td class="mono">0:56:37 (47:22)</td>
+              <td><span class="zh"><strong>早期胃癌形態測量</strong>：先看內視鏡影像 → 7,710 列 ImageJ 幾何數據 → 移除 1–2 欄 → J48 根節點 <code>MinFeret ≤ 29.342</code> → Feret 直徑圖解 → SRplot / RapidMiner Set Role / Orange 巨樹。</span><span class="en"><strong>Early gastric morphometry</strong>: endoscopy still → 7,710 ImageJ shape rows → remove cols 1–2 → J48 root <code>MinFeret ≤ 29.342</code> → Feret diagram → SRplot / RapidMiner / Orange.</span></td>
+              <td><a href="exercise5.html#gastric"><span class="zh">案例 C</span><span class="en">Case C</span></a> · <a href="script.html#e5p3"><span class="zh">講稿</span><span class="en">Script</span></a></td>
+            </tr>
+            <tr>
+              <td><strong>Exercise 6 · Part 1</strong></td>
+              <td class="mono">1:59:59 (1:26:45)</td>
+              <td><span class="zh">作業說明書、血液學論文背景圖（BMC Medicine 2020）、Google Colab 五類癌症神經網路筆記本（801 筆）、初次在 QuPath 開啟 <code>tumor_026.tif</code> 與試畫同心環。</span><span class="en">Homework sheet, haematology background paper, Colab 5-cancer NN notebook (801 rows), and first QuPath exploration of <code>tumor_026.tif</code>.</span></td>
+              <td><a href="exercise6.html#exp1"><span class="zh">實驗一</span><span class="en">Exp 1</span></a> · <a href="script.html#e6p1"><span class="zh">講稿</span><span class="en">Script</span></a></td>
+            </tr>
+            <tr>
+              <td><strong>Exercise 6 · Part 2</strong></td>
+              <td class="mono">1:20:49</td>
+              <td><span class="zh"><strong>QuPath 實驗二完整重做</strong>：用封閉橢圓畫 4 環 → 畫 2 訓練小區 → Cell Detection（19.5 萬個細胞）→ 訓練並儲存 <code>classifier_RT</code> / <code>ANN</code> / <code>KNN</code> → 匯入 Excel 相減算比例與圓餅圖 → CVAT 矩形標註。</span><span class="en"><strong>Complete QuPath Experiment 2</strong>: 4 closed ellipses → 2 training patches → Cell Detection (195k cells) → train <code>RT</code> / <code>ANN</code> / <code>KNN</code> → Excel pure-ring subtraction &amp; pie charts → CVAT boxes.</span></td>
+              <td><a href="exercise6.html#exp2"><span class="zh">實驗二</span><span class="en">Exp 2</span></a> · <a href="script.html#e6p2"><span class="zh">講稿</span><span class="en">Script</span></a></td>
+            </tr>
+            <tr>
+              <td><strong>Exercise 6 · Part 3</strong></td>
+              <td class="mono">0:26:53 (20:50)</td>
+              <td><span class="zh">將 <code>Tumor_026.tif</code> 匯出的 9 張高解析度裁圖上傳至 Roboflow（Train 5 / Val 2 / Test 2），啟動 Train with Roboflow 並檢視物件偵測評估結果（mAP / Precision / Recall）。</span><span class="en">Upload 9 exported slide crops to Roboflow (5 train / 2 val / 2 test), start Train with Roboflow, and inspect detection metrics (mAP / Precision / Recall).</span></td>
+              <td><a href="exercise6.html#robo"><span class="zh">第 3 段</span><span class="en">Part 3</span></a> · <a href="script.html#e6p3"><span class="zh">講稿</span><span class="en">Script</span></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="highlights">
+        <span class="section-badge purple">05</span>
+        <span class="zh">考試與報告最關鍵的四大洞見</span>
+        <span class="en">Four High-Value Insights for Your Report</span>
+      </h2>
+      <div class="grid">
+        <article class="card">
+          <h3><span class="zh">1. 準確率一定要和多數類基線比</span><span class="en">1. Always Compare Against Majority Baseline</span></h3>
+          <p class="zh">肺癌表裡有 58%（或原始表 56.25%）是健康人（Class 0），隨便亂猜全是 0 都有 58%。所以 J48 的 <strong>70.5%（Kappa = 0.390）</strong>只算「中等」，且漏判了 125 位癌症患者——報告點出這點立刻顯得專業。</p>
+          <p class="en">Since 58% of rows in the demo are Class 0, guessing "no cancer" scores 58%. J48's 70.5% (Kappa 0.390) is only moderate and still misses 125 cancer patients. Reporting Class-1 recall earns strong marks.</p>
+        </article>
+        <article class="card">
+          <h3><span class="zh">2. 共線特徵與高支持度不等於好規則</span><span class="en">2. Collinearity &amp; Base-Rate Traps</span></h3>
+          <p class="zh">肺癌裡三個吸煙欄位高度相關（r ≈ 0.7–0.9），它們只是「同一件事的不同寫法」；Apriori 規則信心度 0.58（Lift ≈ 1.01）指向 Class 0，只代表該組合常見，並非癌症診斷依據。</p>
+          <p class="en">The three smoking variables are correlated (r ≈ 0.7–0.9)—three copies of one habit. Apriori rules predicting Class 0 at 0.58 confidence (lift ≈ 1.01) merely reflect base prevalence, not diagnostic power.</p>
+        </article>
+        <article class="card">
+          <h3><span class="zh">3. 三個資料集的臨床意義截然不同</span><span class="en">3. Three Tables, Three Biomedical Worlds</span></h3>
+          <p class="zh"><strong>肺癌</strong>是生活問卷（弱訊號）；<strong>腎臟病</strong>是臨床血清檢驗（Anti-PLA2R、C4、C3，強診斷訊號，AUC &gt; 0.92）；<strong>早期胃癌</strong>是內視鏡病灶的幾何大小與形狀（<code>MinFeret ≤ 29.342</code>），不是病人症狀。</p>
+          <p class="en"><strong>Lung</strong> = lifestyle survey (noisy); <strong>Kidney</strong> = serology assays (Anti-PLA2R, C4, C3; AUC &gt; 0.92); <strong>Gastric</strong> = ImageJ lesion geometry (<code>MinFeret ≤ 29.342</code>), not symptoms.</p>
+        </article>
+        <article class="card">
+          <h3><span class="zh">4. QuPath 同心環一定要「外減內」</span><span class="en">4. Subtract Inner Zones in QuPath!</span></h3>
+          <p class="zh">因為 <code>ring 0 ⊂ ring 1 ⊂ ring 2 ⊂ ring 3</code>，QuPath 顯示的數字是累積總數。計算每個環帶的純細胞數時必須相減（例如 <code>#cc_r1 = #cc_z1 − #cc_z0</code>），再算癌細胞與免疫細胞各自的百分比！</p>
+          <p class="en">Because rings are nested (<code>ring 0 ⊂ ring 1 ⊂ ring 2 ⊂ ring 3</code>), QuPath reports cumulative zone totals. You must subtract the inner zone (<code>#cc_r1 = #cc_z1 − #cc_z0</code>) before computing each ring’s cancer % vs immune %!</p>
+        </article>
+      </div>
+
+      <h2 id="report">
+        <span class="section-badge">06</span>
+        <span class="zh">PDF 報告繳交基本規格</span>
+        <span class="en">PDF Report Submission Requirements</span>
+      </h2>
+      <p class="zh">依照 UMMoodle 作業說明，請將報告轉成 <strong>PDF</strong> 上傳，封面或頁首必須包含：<strong>全名、學號、作業題目與週次（Week 7–8）</strong>。</p>
+      <p class="en">Upload a single <strong>PDF</strong> to UMMoodle with your <strong>full name, student ID, topic, and week number</strong> clearly displayed.</p>
+      <div class="grid">
+        <article class="card">
+          <h3><span class="zh">📸 必留的關鍵截圖</span><span class="en">📸 Essential Screenshots</span></h3>
+          <ul>
+            <li><span class="zh"><strong>Weka</strong>：Preprocess 類別直方圖、J48 準確率/Kappa/混淆矩陣、決策樹前兩層、屬性排序、Apriori &amp; HotSpot 規則。</span><span class="en"><strong>Weka</strong>: Preprocess class histogram, J48 summary &amp; confusion matrix, top tree levels, attribute ranking, Apriori/HotSpot.</span></li>
+            <li><span class="zh"><strong>SRplot &amp; RapidMiner</strong>：相關係數熱圖、卡方權重長條圖或相關矩陣。</span><span class="en"><strong>SRplot &amp; RapidMiner</strong>: Correlation heatmap, Chi-squared bar chart or matrix.</span></li>
+            <li><span class="zh"><strong>Orange</strong>：Explain Model 蜂群圖（含圖例）、CN2 vs Tree 的 10 折評估表與代表性規則。</span><span class="en"><strong>Orange</strong>: Explain Model beeswarm (with legend), CN2 vs Tree 10-fold scores &amp; sample rules.</span></li>
+            <li><span class="zh"><strong>練習六</strong>：Exp 1 評估指標、QuPath ROI 1 與 4 個同心環、3 個分類器（RT/ANN/KNN）對話框、純環比例表與圖表（選做：CVAT/Roboflow）。</span><span class="en"><strong>Exercise 6</strong>: Exp 1 metrics, QuPath ROI 1 &amp; 4 rings, 3 classifiers (RT/ANN/KNN), pure-ring ratio table/charts (optional: CVAT/Roboflow).</span></li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3><span class="zh">✍️ 必寫的四句加分分析</span><span class="en">✍️ Four High-Scoring Sentences</span></h3>
+          <ul>
+            <li><span class="zh">這張表（或這張圖）裡「每一列 / 每個物件」代表什麼？類別標籤各自是什麼意思？</span><span class="en">What one row/object represents and what each class label means biologically.</span></li>
+            <li><span class="zh">模型準確率比「永遠猜多數類」高了多少？Kappa 與患病類召回率（Recall）說明了什麼？</span><span class="en">How accuracy compares to the majority-class baseline, plus Kappa and diseased-class recall.</span></li>
+            <li><span class="zh">決策樹、卡方排序、熱圖、Explain Model 與規則之間，有哪些特徵<strong>互相印證</strong>？</span><span class="en">Which features agree across tree splits, chi-squared, heatmap, Explain Model, and rules.</span></li>
+            <li><span class="zh">哪些地方<strong>不一致或不可過度解讀</strong>（如共線吸煙特徵、高支持度低 Lift、QuPath 內外環趨勢）？</span><span class="en">Where methods disagree or warrant caution (collinear smoking vars, low-lift rules, inner vs outer ring trends).</span></li>
+          </ul>
+        </article>
+      </div>
+
+      <nav class="page-nav" aria-label="Next page">
+        <a href="cheatsheet.html">
+          <small><span class="zh">快速工具</span><span class="en">Quick Reference</span></small>
+          <strong><span class="zh">🛠 速查手冊、名詞辭典與排雷 FAQ</span><span class="en">🛠 Cheat Sheet, Glossary &amp; FAQ</span></strong>
+        </a>
+        <a href="exercise5.html">
+          <small><span class="zh">下一章 · 開始實操</span><span class="en">Next Chapter</span></small>
+          <strong><span class="zh">練習五 · 結構化表格完整教學 →</span><span class="en">Exercise 5 · Structured Tables →</span></strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>CISC3017 Bioinformatics · University of Macau · Learning Companion</span>
+    <span><span class="zh">點擊任意圖片可放大查看細節 · 支援列印為 PDF</span><span class="en">Click any figure to zoom · Print-friendly</span></span>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

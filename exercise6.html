@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CISC3017 · 練習六詳細教程（病理切片影像、QuPath 四環與目標檢測）</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="lang-zh">
+  <a class="skip zh" href="#content">跳到正文</a>
+  <a class="skip en" href="#content">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="index.html">
+      <span class="code">CISC3017</span>
+      <div>
+        <strong class="zh">練習六 · 非結構化影像教程</strong>
+        <strong class="en">Exercise 6 · Unstructured Images</strong>
+        <small class="zh">Colab 神經網路 · QuPath 四環風險 · CVAT &amp; Roboflow</small>
+        <small class="en">Colab NN · QuPath 4-Ring Risk · CVAT &amp; Roboflow</small>
+      </div>
+    </a>
+    <nav class="links" aria-label="Main navigation">
+      <a href="index.html"><span class="zh">總覽</span><span class="en">Overview</span></a>
+      <a href="exercise5.html"><span class="zh">練習五 · 表格</span><span class="en">Exercise 5</span></a>
+      <a class="here" href="exercise6.html"><span class="zh">練習六 · 影像</span><span class="en">Exercise 6</span></a>
+      <a href="cheatsheet.html"><span class="zh">速查與排雷</span><span class="en">Cheat Sheet</span></a>
+      <a href="script.html"><span class="zh">完整講稿</span><span class="en">Spoken Script</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh">繁體中文</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <p class="toc-title"><span class="zh">練習六目錄</span><span class="en">Exercise 6 Contents</span></p>
+      <a href="#shift"><span class="zh">和練習五的本質差別</span><span class="en">What Changed</span></a>
+      <a href="#sheet"><span class="zh">官方作業說明書</span><span class="en">Homework Sheet</span></a>
+      <a href="#exp1"><span class="zh">實驗一 · 影像與 Colab</span><span class="en">Exp 1 · Image &amp; Colab</span></a>
+      <a href="#exp2"><span class="zh">實驗二 · QuPath 專案</span><span class="en">Exp 2 · QuPath Setup</span></a>
+      <a class="toc-sub" href="#he-guide"><span class="zh">辨認癌細胞 vs 免疫細胞</span><span class="en">Spot Tumor vs Immune</span></a>
+      <a class="toc-sub" href="#zones"><span class="zh">畫 ROI 1 與四個同心環</span><span class="en">ROI 1 &amp; Four Rings</span></a>
+      <a class="toc-sub" href="#train"><span class="zh">偵測細胞 + 三模型</span><span class="en">Detect + 3 Classifiers</span></a>
+      <a class="toc-sub" href="#ratio"><span class="zh">同心環相減公式</span><span class="en">Pure-Ring Formula</span></a>
+      <a class="toc-sub" href="#calc-sec"><span class="zh">🧮 互動比例計算器</span><span class="en">🧮 Ratio Calculator</span></a>
+      <a href="#robo"><span class="zh">第 3 段 · CVAT &amp; Roboflow</span><span class="en">Part 3 · CVAT &amp; Roboflow</span></a>
+      <a href="#checklist"><span class="zh">實操與報告打勾清單</span><span class="en">Progress Checklist</span></a>
+
+      <div class="toc-progress">
+        <div style="display:flex;justify-content:space-between;font-weight:700;color:var(--navy)">
+          <span class="zh">練習六進度</span><span class="en">Ex 6 Progress</span>
+          <span data-progress-text>0 / 10 (0%)</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-progress-fill></div></div>
+        <small class="meta"><span class="zh">勾選狀態會自動保存在瀏覽器</span><span class="en">Saved automatically locally</span></small>
+      </div>
+    </aside>
+
+    <main id="content">
+      <p class="kicker"><span class="zh">非結構化資料系列 · 錄影 Part 1–3</span><span class="en">Unstructured Data Series · Parts 1–3</span></p>
+      <h1 class="zh">從一張 2.5 GB 病理切片，算到腫瘤四環轉移風險</h1>
+      <h1 class="en">From a 2.5 GB Pathology Slide to Four-Ring Metastasis Risk</h1>
+      <p class="lede zh">
+        練習五給你的是已經整理好的 Excel 表格；練習六給你的是沒有欄位的原始影像！本頁完整拆解<strong>實驗一（影像分類與 Colab 神經網路）</strong>、<strong>實驗二（QuPath 0.5.1 四環同心圓 + RT / ANN / KNN 三模型 + 內外環相減公式與互動計算器）</strong>，以及<strong>第 3 段延伸（CVAT 框選 + Roboflow 目標檢測）</strong>。
+      </p>
+      <p class="lede en">
+        Exercise 5 gave you tidy columns; Exercise 6 hands you raw pixels. This guide breaks down <strong>Experiment 1 (Image Classifier &amp; Colab NN)</strong>, <strong>Experiment 2 (QuPath 0.5.1 4-ring setup + RT / ANN / KNN classifiers + exact ring-subtraction math &amp; interactive calculator)</strong>, and <strong>Part 3 (CVAT + Roboflow object detection)</strong>.
+      </p>
+
+      <!-- SECTION 1: SHIFT -->
+      <h2 id="shift">
+        <span class="section-badge">01</span>
+        <span class="zh">先建立觀念：非結構化影像裡的「一筆資料」是什麼？</span>
+        <span class="en">What Counts as "One Instance" in Image Labs?</span>
+      </h2>
+      <p class="zh">像素本身沒有「Anti-PLA2R」或「吸煙年數」這種欄名。這三段錄影展示了三種截然不同的分析單位，<strong>寫報告時務必分開章節，千萬別把不同任務的數字混在同一張表</strong>：</p>
+      <p class="en">Pixels have no named columns. The recordings demonstrate three distinct granularities—keep them in separate report sections:</p>
+
+      <div class="grid-3">
+        <article class="card accent-navy">
+          <h3>1. <span class="zh">整張圖 / 整份樣本</span><span class="en">Whole Sample / Image</span></h3>
+          <p class="zh"><strong>實驗一 &amp; Colab 筆記本</strong>：一張影像（或一份樣本特徵）對應 1 個類別標籤（例如 5 種癌症之一）。</p>
+          <p class="en"><strong>Exp 1 &amp; Colab</strong>: One whole image (or sample feature vector) gets one class label (e.g., 1 of 5 cancer types).</p>
+        </article>
+        <article class="card accent-purple">
+          <h3>2. <span class="zh">切片裡的單一細胞</span><span class="en">Individual Cells</span></h3>
+          <p class="zh"><strong>實驗二 QuPath</strong>：先自動偵測出十幾萬個細胞，每個「細胞」變成一列測量值，交給 RT / ANN / KNN 判別是癌細胞還是免疫細胞。</p>
+          <p class="en"><strong>Exp 2 QuPath</strong>: Detect ~195k cells on <code>Tumor_026.tif</code>; each cell becomes a feature row classified by RT / ANN / KNN.</p>
+        </article>
+        <article class="card accent-gold">
+          <h3>3. <span class="zh">裁圖上的一個矩形框</span><span class="en">Bounding Boxes</span></h3>
+          <p class="zh"><strong>第 3 段 CVAT + Roboflow</strong>：把切片裁成 9 張小圖，用矩形框 <code>(x, y, w, h)</code> 標出 <code>stem cancer cell</code>，訓練深度目標檢測器。</p>
+          <p class="en"><strong>Part 3 CVAT + Roboflow</strong>: Export 9 JPEG crops, draw <code>(x, y, w, h)</code> boxes for <code>stem cancer cell</code>, train an object detector.</p>
+        </article>
+      </div>
+
+      <div class="note why">
+        <p><strong class="tag zh">📌 影片背景補充提醒</strong><strong class="tag en">📌 Background Slide Note</strong>
+        <span class="zh">Part 1 裡老師還展示過一篇血液學論文（Morang'a et al., <em>BMC Medicine</em>, 2020）的隨機森林準確率（0.77–0.81）與 Gini 重要度圖。那只是講解醫學 ML 的<strong>背景投影片</strong>，不是你的實驗結果，不要放進作業結果表！</span>
+        <span class="en">Part 1 briefly shows a haematology paper (Morang'a et al., <em>BMC Medicine</em>, 2020) with RF accuracies ~0.77–0.81. That is background context only—do not put those numbers in your results table.</span></p>
+      </div>
+
+      <!-- SECTION 2: HOMEWORK SHEET -->
+      <h2 id="sheet">
+        <span class="section-badge">02</span>
+        <span class="zh">官方作業說明書原文對照</span>
+        <span class="en">Official Homework Sheet Requirements</span>
+      </h2>
+      <figure>
+        <img src="assets/figures/ex6/homework-sheet.jpg" alt="CISC3017 official homework PDF showing Experiment 1 and Experiment 2 steps">
+        <figcaption>
+          <span class="zh">錄影 Part 2 開頭展示的官方作業 PDF 原文：清楚列出 Experiment 1（3 步）與 Experiment 2（5 步，並附 QuPath 與 Tumor_026.tif 下載連結）。</span>
+          <span class="en">Official homework PDF shown at the start of Part 2, listing exact steps and download URLs for Experiments 1 &amp; 2.</span>
+          <span class="zoom-hint"><span class="zh">點擊放大</span><span class="en">Click to zoom</span></span>
+        </figcaption>
+      </figure>
+
+      <!-- SECTION 3: EXPERIMENT 1 -->
+      <h2 id="exp1">
+        <span class="section-badge teal">EXP 1</span>
+        <span class="zh">實驗一 · 影像分類器與 Colab 五類癌症神經網路</span>
+        <span class="en">Experiment 1 · Image Classifier &amp; Colab 5-Cancer Notebook</span>
+      </h2>
+      <p class="zh">作業說明書沒有綁定單一資料集，而是提供兩條路線給你選（報告裡要清楚寫出你跑了哪一條）：</p>
+      <p class="en">The homework lets you pick your dataset/notebook. State clearly in your report which option you ran:</p>
+
+      <div class="grid">
+        <article class="card accent-teal">
+          <h3><span class="zh">選項 A（推薦）：Kaggle / GitHub 影像分類筆記本</span><span class="en">Option A (Recommended): Kaggle / GitHub Notebook</span></h3>
+          <ol>
+            <li><span class="zh">找一個有明確 <code>train</code> / <code>test</code> 劃分且下載得到影像的 Python 筆記本（例如胸腔 X 光、皮膚病灶或細胞影像分類）。</span><span class="en">Pick a reproducible notebook with an explicit train/test split (e.g., chest X-ray, skin lesion, or cell images).</span></li>
+            <li><span class="zh">完整跑一遍並記錄：類別名稱、訓練/測試筆數、<strong>Accuracy + 至少一項 Precision / Recall / AUC</strong>，以及多數類基線。</span><span class="en">Record class names, train/test counts, <strong>Accuracy + Precision/Recall/AUC</strong>, and the majority baseline.</span></li>
+            <li><span class="zh"><strong>加分關鍵</strong>：自己改動一個變因（例如更改影像解析度、調整 Epochs、凍結骨幹或減少訓練樣本）並對比前後變化！</span><span class="en"><strong>Bonus reasoning</strong>: Change one variable (image size, epochs, frozen backbone, or subset size) and explain the impact!</span></li>
+          </ol>
+        </article>
+        <article class="card">
+          <h3><span class="zh">選項 B（備選）：Google Teachable Machine</span><span class="en">Option B (Allowed): Google Teachable Machine</span></h3>
+          <p class="zh">免寫程式！打開 <a href="https://teachablemachine.withgoogle.com/" target="_blank" rel="noopener">Teachable Machine</a> → Image Project，上傳按類別分好的訓練影像並訓練，再用<strong>完全沒看過的測試圖</strong>逐一測試或查看 Under the Hood 裡的 Accuracy per class 與混淆矩陣。</p>
+          <p class="en">No coding: upload class image folders to <a href="https://teachablemachine.withgoogle.com/" target="_blank" rel="noopener">Teachable Machine</a>, train, and inspect "Under the Hood" per-class accuracy &amp; confusion matrix using held-out test images.</p>
+          <p class="meta"><span class="zh">⚠️ 作業說明已提醒：Teachable Machine 提供的評估指標較少，若選用它，務必主動整理混淆矩陣與分類限制。</span><span class="en">⚠️ The sheet warns Teachable Machine gives limited metrics—be sure to export or tabulate confusion counts yourself.</span></p>
+        </article>
+      </div>
+
+      <h3><span class="zh">課堂示範的 Colab 筆記本：<code>02-Neural_networks_for_cancer_prediction.ipynb</code></span><span class="en">The Worked Colab Demo: <code>02-Neural_networks_for_cancer_prediction.ipynb</code></span></h3>
+      <p class="zh">在 Part 1 第 25 分鐘，老師打開這份 Colab 筆記本（檔案 ID：<code>19X6iNWTJfwo_j17KywrsAYsqNlhkgAls</code>）。它示範的是從 <strong>801 筆五類癌症基因表現特徵矩陣</strong>（<code>X = dataframe.iloc[:,0:-1]</code>、<code>y = dataframe.iloc[:,-1]</code>）進行標籤編碼並訓練神經網路：</p>
+      <p class="en">At ~25 min of Part 1, the lecturer walks through this Colab notebook predicting five cancer types from <strong>801 gene-expression feature rows</strong>:</p>
+
+      <div class="grid">
+        <figure style="margin:0">
+          <img src="assets/figures/ex6/colab-nn.jpg" alt="Colab notebook showing 5 cancer type counts BRCA 300 KIRC 146 LUAD 141 PRAD 136 COAD 78">
+          <figcaption>
+            <span class="zh">Colab 畫面（Part 1 第 24:54）：展示五類癌症分佈與 <code>X</code> / <code>y</code> 切分前處理。</span>
+            <span class="en">Colab cell (Part 1, 24:54): five-class counts and <code>X</code>/<code>y</code> preprocessing split.</span>
+            <span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span>
+          </figcaption>
+        </figure>
+        <div class="table-wrap" style="margin:0;align-self:center">
+          <table>
+            <thead>
+              <tr><th><code>Cancer_Type</code></th><th><span class="zh">樣本數</span><span class="en">Rows</span></th><th><span class="zh">癌症全名</span><span class="en">Meaning</span></th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>BRCA</strong></td><td class="mono">300 (37.5%)</td><td><span class="zh">乳腺癌（多數類）</span><span class="en">Breast (majority)</span></td></tr>
+              <tr><td><strong>KIRC</strong></td><td class="mono">146 (18.2%)</td><td><span class="zh">腎透明細胞癌</span><span class="en">Kidney renal clear cell</span></td></tr>
+              <tr><td><strong>LUAD</strong></td><td class="mono">141 (17.6%)</td><td><span class="zh">肺腺癌</span><span class="en">Lung adenocarcinoma</span></td></tr>
+              <tr><td><strong>PRAD</strong></td><td class="mono">136 (17.0%)</td><td><span class="zh">前列腺癌</span><span class="en">Prostate</span></td></tr>
+              <tr><td><strong>COAD</strong></td><td class="mono">78 (9.7%)</td><td><span class="zh">結腸癌（最稀少）</span><span class="en">Colon (rarest)</span></td></tr>
+            </tbody>
+          </table>
+          <p class="meta" style="padding:8px 12px 2px"><span class="zh">多數類基線 = 300/801 ≈ <strong>37.5%</strong>。若用此筆記本作補充，請報告各類召回率（特別是樣本最少的 COAD）。</span><span class="en">Majority baseline = 300/801 ≈ <strong>37.5%</strong>. Report per-class recall (especially rare COAD).</span></p>
+        </div>
+      </div>
+
+      <!-- SECTION 4: EXPERIMENT 2 QUPATH -->
+      <h2 id="exp2">
+        <span class="section-badge purple">EXP 2</span>
+        <span class="zh">實驗二 · QuPath 0.5.1 四環腫瘤轉移風險評估（重頭戲！）</span>
+        <span class="en">Experiment 2 · QuPath 0.5.1 Four-Ring Metastasis Risk</span>
+      </h2>
+      <p class="zh">這是練習六最核心、佔據整個 Part 2 錄影的實戰任務。照著下面 <strong>7 個超清晰步驟</strong>做，保證不會卡關！</p>
+      <p class="en">This is the centerpiece of Exercise 6 (covered thoroughly in Part 2). Follow these <strong>7 exact steps</strong> cleanly:</p>
+
+      <article class="step purple">
+        <div class="num">1</div>
+        <div>
+          <h3><span class="zh">安裝 QuPath 0.5.1，建立「空資料夾專案」並匯入 <code>Tumor_026.tif</code></span><span class="en">Create an Empty QuPath Project &amp; Import <code>Tumor_026.tif</code></span></h3>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">下載與安裝</span><span class="en">Setup</span></span>
+            <kbd><a href="https://qupath.github.io/" target="_blank" rel="noopener">下載 QuPath 0.5.1</a></kbd><span class="arrow">→</span>
+            <kbd><a href="https://bit.ly/tumour_026" target="_blank" rel="noopener">下載 Tumor_026.tif (~2.5 GB)</a></kbd><span class="arrow">→</span>
+            <span class="zh">先在桌面新建一個<strong>完全空白的資料夾</strong>（例如 <code>qupath_01</code>）</span>
+            <span class="en">create a <strong>100% empty folder</strong> (e.g., <code>qupath_01</code>)</span>
+          </div>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">匯入切片</span><span class="en">Import</span></span>
+            <kbd>Project → Create project</kbd><span class="arrow">→</span>
+            <kbd>選那個空資料夾</kbd><span class="arrow">→</span>
+            <kbd>Add images</kbd><span class="arrow">→</span>
+            <kbd>Choose files → Tumor_026.tif</kbd><span class="arrow">→</span>
+            <kbd>Set image type: Brightfield (H&amp;E)</kbd><span class="arrow">→</span>
+            <kbd>勾選 Auto-generate pyramids</kbd><span class="arrow">→</span>
+            <kbd>Import</kbd>
+          </div>
+          <p class="zh">匯入後雙擊左側清單裡的 <code>tumor_026.tif</code> 即可打開，用滑鼠滾輪順暢縮放（右上角小地圖可拖動位置）。</p>
+          <p class="en">Double-click <code>tumor_026.tif</code> in the left list to open it; zoom with the mouse wheel and pan using the top-right slide overview.</p>
+        </div>
+      </article>
+
+      <figure>
+        <img src="assets/figures/ex6/qupath-import.jpg" alt="QuPath Import images dialog set to Brightfield H&E with Auto-generate pyramids checked">
+        <figcaption>
+          <span class="zh">QuPath 匯入對話框：務必將 Image type 設為 <strong>Brightfield (H&amp;E)</strong> 並勾選 <code>Auto-generate pyramids</code>。</span>
+          <span class="en">QuPath Import dialog: set image type to <strong>Brightfield (H&amp;E)</strong> with <code>Auto-generate pyramids</code> enabled.</span>
+          <span class="zoom-hint"><span class="zh">點擊放大</span><span class="en">Click to zoom</span></span>
+        </figcaption>
+      </figure>
+
+      <!-- HE GUIDE -->
+      <h3 id="he-guide"><span class="zh">先學會用肉眼分開「癌細胞」和「免疫細胞」！</span><span class="en">Visual Guide: Spotting Tumor vs Immune Cells on H&amp;E</span></h3>
+      <p class="zh">很多同學卡在「我怎麼知道哪裡畫 <code>sample_tumour</code>、哪裡畫 <code>sample_immune</code>？」放大下面這張老師課堂特寫截圖一看就秒懂：</p>
+      <p class="en">Not sure where to draw your two training patches? Zoom into the lecturer's high-magnification H&amp;E view below:</p>
+
+      <figure>
+        <img src="assets/figures/ex6/qupath-he-closeup.jpg" alt="High magnification H&E slide comparing dense dark purple immune cells vs larger pink-purple tumor cells">
+        <figcaption>
+          <span class="zh"><strong>一眼辨認口訣（Part 1 第 59:54）</strong>：畫面中段<strong>細小、圓潤、深紫藍色且極度密集</strong>的小顆粒 = <strong>免疫細胞（Immune cells / 淋巴球）</strong>；右側與中下方<strong>體積較大、粉紫色細胞質豐富、細胞核較疏鬆淡紫</strong> = <strong>腫瘤細胞（Tumor cells）</strong>！</span>
+          <span class="en"><strong>Visual key (Part 1, 59:54)</strong>: Small, dense, dark-purple tightly packed dots (center band) = <strong>Immune cells (lymphocytes)</strong>; larger, paler pink-purple irregular cells (right &amp; bottom-center) = <strong>Tumor cells</strong>!</span>
+          <span class="zoom-hint"><span class="zh">點擊放大</span><span class="en">Click to zoom</span></span>
+        </figcaption>
+      </figure>
+
+      <!-- ZONES -->
+      <h3 id="zones"><span class="zh">步驟 2–4：畫工作區 ROI 1 → 畫四個封閉同心環 → 畫兩個小訓練樣本</span><span class="en">Steps 2–4: Draw ROI 1 → 4 Closed Rings → 2 Small Training Patches</span></h3>
+
+      <article class="step purple">
+        <div class="num">2</div>
+        <div>
+          <h3><span class="zh">先框出腫瘤工作區域 <code>ROI 1</code> 並上鎖</span><span class="en">Draw &amp; Lock Working Area <code>ROI 1</code></span></h3>
+          <p class="zh">整張切片太大，跑細胞偵測會卡死。點工具列矩形工具 <kbd>Rectangle (R)</kbd> 在其中一塊完整的腫瘤周圍拉出一個大框 → 切到左側 <kbd>Annotations</kbd> 分頁 → 右鍵點擊該標註 → <kbd>Set properties</kbd> → 命名 <code>ROI 1</code> → <strong>務必勾選 Lock（鎖定）</strong>以免誤拖移 → <kbd>Apply</kbd>。</p>
+          <p class="en">Use the <kbd>Rectangle</kbd> tool around one complete tumour mass → <kbd>Annotations</kbd> tab → right-click → <kbd>Set properties</kbd> → name it <code>ROI 1</code> → <strong>Lock</strong> it so it cannot move accidentally.</p>
+        </div>
+      </article>
+
+      <figure>
+        <img src="assets/figures/ex6/qupath-roi.jpg" alt="QuPath ROI 1 rectangle drawn around a tumour mass">
+        <figcaption>
+          <span class="zh"><code>ROI 1</code> 矩形工作區：包住目標腫瘤及其外圍免疫帶，留作後續偵測範圍。</span>
+          <span class="en"><code>ROI 1</code> rectangle enclosing the target tumour mass and surrounding immune border.</span>
+          <span class="zoom-hint"><span class="zh">點擊放大</span><span class="en">Click to zoom</span></span>
+        </figcaption>
+      </figure>
+
+      <article class="step purple">
+        <div class="num">3</div>
+        <div>
+          <h3><span class="zh">由內而外畫出四個「封閉同心環」（<code>ring 0</code> ～ <code>ring 3</code>）</span><span class="en">Draw Four Closed Concentric Ellipses (<code>ring 0</code> – <code>ring 3</code>)</span></h3>
+          <div class="note danger">
+            <p><strong class="tag zh">🚨 全實驗頭號雷區（老師自己在 Part 1 也踩過！）</strong><strong class="tag en">🚨 #1 Pitfall (Even the Lecturer Hit This in Part 1!)</strong>
+            <span class="zh"><strong>絕對不要用 Polyline（開放折線工具）畫環！</strong>開放線條沒辦法把細胞包在裡面，會導致 <code>Num Detections = 0</code>。請務必使用工具列的<strong>橢圓工具（<kbd>Ellipse ○</kbd>）或封閉多邊形（<kbd>Polygon</kbd>）</strong>，每畫完一個立刻右鍵 <kbd>Lock</kbd> 並 <kbd>Set properties</kbd> 命名與換顏色，且 <strong>Classification 必須留空</strong>！</span>
+            <span class="en"><strong>NEVER use Polyline (open lines)!</strong> Open lines cannot enclose detections, resulting in <code>Num Detections = 0</code>. Always use the closed <kbd>Ellipse ○</kbd> or <kbd>Polygon</kbd> tool, lock &amp; name each ring immediately, and leave its Classification blank!</span></p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th><span class="zh">標註名稱</span><span class="en">Name</span></th><th><span class="zh">空間位置</span><span class="en">Position</span></th><th><span class="zh">生物學與轉移風險意義（老師親述）</span><span class="en">Biological Meaning (Per Lecturer)</span></th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>ring 0</code></td><td><span class="zh">最核心橢圓（內）</span><span class="en">Innermost core</span></td><td><span class="zh">腫瘤中心核，預期絕大多數都是癌細胞（示範 ~84% 癌）。</span><span class="en">Tumour core—expected to be predominantly cancer cells (~84% in demo).</span></td></tr>
+                <tr><td><code>ring 1</code></td><td><span class="zh">包住 ring 0，靠內緣</span><span class="en">Inner margin</span></td><td><span class="zh"><strong>內側組（與 ring 0）</strong>：觀察免疫細胞往腫瘤內部「攻進來（fighting in）」多深！</span><span class="en"><strong>Inner pair (with ring 0)</strong>: measures how deeply immune cells are infiltrating inward ("fighting in").</span></td></tr>
+                <tr><td><code>ring 2</code></td><td><span class="zh">跨在腫瘤與免疫交界線</span><span class="en">Tumour border</span></td><td><span class="zh"><strong>前線戰場</strong>：免疫細胞 &gt; 癌細胞 = 免疫防線守得住；反之 = 腫瘤正在突破！</span><span class="en"><strong>Frontline border</strong>: immune &gt; cancer means immune defence holds; reverse means tumour advancing.</span></td></tr>
+                <tr><td><code>ring 3</code></td><td><span class="zh">最外圈（包住前三環）</span><span class="en">Outermost periphery</span></td><td><span class="zh"><strong>外側組（與 ring 2）</strong>：觀察有多少癌細胞突破到外圍「往外打（fighting out）」——直接反映轉移風險！</span><span class="en"><strong>Outer pair (with ring 2)</strong>: measures cancer cells escaping outward ("fighting out")—metastasis risk!</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="step purple">
+        <div class="num">4</div>
+        <div>
+          <h3><span class="zh">四個環畫完鎖好後，再畫兩個「小而純」的訓練樣本區</span><span class="en">Draw Two Small, Pure Training Patches</span></h3>
+          <ul>
+            <li><span class="zh">在腫瘤最純的核心畫一小塊區域 → 命名 <code>sample_tumour</code> → 在左側分類清單點 <strong><code>Tumor</code></strong> → 按 <kbd>Set selected</kbd>（呈現紅色）。</span><span class="en">Draw a small patch in pure tumour core → name <code>sample_tumour</code> → select <strong><code>Tumor</code></strong> → click <kbd>Set selected</kbd>.</span></li>
+            <li><span class="zh">在腫瘤外深紫密集的免疫細胞帶畫一小塊區域 → 命名 <code>sample_immune</code> → 在分類清單點 <strong><code>Immune cells</code></strong> → 按 <kbd>Set selected</kbd>（呈現紫色）。</span><span class="en">Draw a small patch in dense dark-purple lymphocytes → name <code>sample_immune</code> → select <strong><code>Immune cells</code></strong> → click <kbd>Set selected</kbd>.</span></li>
+          </ul>
+          <p class="meta"><span class="zh">💡 <strong>比喻</strong>：兩個 <code>sample_*</code> 是「課本例題」，四個 <code>ring 0–3</code> 是「考試卷」——例題要小而純，千萬別把整個 ring 0 塗成 Tumor！</span><span class="en">💡 <strong>Analogy</strong>: The two <code>sample_*</code> patches are the teacher; the four rings are the exam—keep training patches small and visually pure!</span></p>
+        </div>
+      </article>
+
+      <figure>
+        <img src="assets/figures/ex6/qupath-rings.jpg" alt="QuPath annotations panel showing ring 0, ring 1, ROI 1 and measurements in microns">
+        <figcaption>
+          <span class="zh">畫好封閉環後的左側面板：確認 <code>ROI</code> 顯示為 <code>Polygon</code> / <code>Ellipse</code>，下方顯示微米面積（Area µm²）。</span>
+          <span class="en">Annotations panel confirming closed <code>Polygon</code>/<code>Ellipse</code> ROIs with calibrated Area (µm²).</span>
+          <span class="zoom-hint"><span class="zh">點擊放大</span><span class="en">Click to zoom</span></span>
+        </figcaption>
+      </figure>
+
+      <!-- TRAIN 3 CLASSIFIERS -->
+      <h3 id="train"><span class="zh">步驟 5–6：執行細胞偵測，再訓練並儲存 RT / ANN / KNN 三種演算法</span><span class="en">Steps 5–6: Cell Detection &amp; Train RT / ANN / KNN Classifiers</span></h3>
+
+      <article class="step purple">
+        <div class="num">5</div>
+        <div>
+          <h3><span class="zh">先偵測所有細胞（Cell Detection）</span><span class="en">Run Cell Detection on ROI 1</span></h3>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">點擊路徑</span><span class="en">Path</span></span>
+            <kbd>點選 ROI 1</kbd><span class="arrow">→</span>
+            <kbd>Analyze</kbd><span class="arrow">→</span>
+            <kbd>Cell detection</kbd><span class="arrow">→</span>
+            <kbd>Cell detection</kbd><span class="arrow">→</span>
+            <span class="zh">全部維持預設參數</span><span class="en">keep default parameters</span><span class="arrow">→</span>
+            <kbd>Run</kbd>
+          </div>
+          <p class="zh">等待數十秒至幾分鐘（視電腦速度）。完成後點選 <code>ROI 1</code> 與 <code>ring 0–3</code>，左側下方就會跳出 <strong><code>Num Detections</code></strong>（例如老師示範裡 <code>ROI 1</code> 偵測到 <strong>195,035</strong> 個細胞、<code>ring 0</code> 有 <strong>8,447</strong> 個細胞！）。</p>
+          <p class="en">Wait for detection to finish. Clicking <code>ROI 1</code> and each ring will now populate <strong><code>Num Detections</code></strong> (e.g., 195,035 detections in <code>ROI 1</code>, 8,447 in <code>ring 0</code>).</p>
+        </div>
+      </article>
+
+      <article class="step purple">
+        <div class="num">6</div>
+        <div>
+          <h3><span class="zh">訓練並儲存 3 種不同演算法的物件分類器（RT、ANN、KNN）</span><span class="en">Train &amp; Save Three Classifier Algorithms (RT, ANN, KNN)</span></h3>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">訓練路徑</span><span class="en">Train</span></span>
+            <kbd>Classify</kbd><span class="arrow">→</span>
+            <kbd>Object classification</kbd><span class="arrow">→</span>
+            <kbd>Train object classifier</kbd>
+          </div>
+          <p class="zh">保持設定：Object filter = <strong>Detections (all)</strong>、Features = <strong>All measurements</strong>、Classes = <strong>All classes</strong>、打開 <strong>Live update</strong>（可即時看到整個切片的細胞染成紅=腫瘤 / 紫=免疫！）。接著依序切換 Classifier 下拉選單並存檔三次：</p>
+          <p class="en">Keep <strong>Detections (all)</strong>, <strong>All measurements</strong>, <strong>All classes</strong>, and <strong>Live update</strong> ON. Switch the Classifier dropdown and save three distinct models:</p>
+          <ol>
+            <li><span class="zh">選 <strong><code>Random trees (RTrees)</code></strong> → 名稱輸入 <code>classifier_RT</code> → 點 <kbd>Save</kbd>（名稱變<em>斜體</em>表示儲存成功！）。</span><span class="en">Select <strong><code>Random trees (RTrees)</code></strong> → name <code>classifier_RT</code> → click <kbd>Save</kbd> (italics confirm saved!).</span></li>
+            <li><span class="zh">切換成 <strong><code>Artificial neural network (ANN_MLP)</code></strong> → 等 Live update 算完 → 名稱改為 <code>classifier_ANN</code> → 點 <kbd>Save</kbd>。</span><span class="en">Switch to <strong><code>Artificial neural network (ANN_MLP)</code></strong> → wait for update → name <code>classifier_ANN</code> → <kbd>Save</kbd>.</span></li>
+            <li><span class="zh">切換成 <strong><code>K nearest neighbor (KNearest)</code></strong> → 名稱改為 <code>classifier_KNN</code> → 點 <kbd>Save</kbd>。</span><span class="en">Switch to <strong><code>K nearest neighbor (KNearest)</code></strong> → name <code>classifier_KNN</code> → <kbd>Save</kbd>.</span></li>
+          </ol>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">逐一抄數</span><span class="en">Apply &amp; Record</span></span>
+            <kbd>關閉訓練視窗</kbd><span class="arrow">→</span>
+            <kbd>Classify → Object classification → Load object classifier</kbd><span class="arrow">→</span>
+            <kbd>選 classifier_RT → Apply classifier</kbd><span class="arrow">→</span>
+            <span class="zh">依序點擊 <code>ring 0, 1, 2, 3</code>，抄下左下角 <code>Num Tumor</code> 與 <code>Num Immune cells</code>！（再換 ANN、KNN 重複）</span>
+            <span class="en">click <code>ring 0–3</code> to record <code>Num Tumor</code> &amp; <code>Num Immune cells</code> (repeat for ANN &amp; KNN!)</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="grid">
+        <figure style="margin:0">
+          <img src="assets/figures/ex6/qupath-train.jpg" alt="QuPath Train object classifier dialog with Random trees and All measurements">
+          <figcaption>
+            <span class="zh">Train object classifier 對話框：選全部測量值與即時更新，依序存下 RT / ANN / KNN。</span>
+            <span class="en">Train object classifier dialog: all measurements + live update, saving RT / ANN / KNN.</span>
+            <span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span>
+          </figcaption>
+        </figure>
+        <figure style="margin:0">
+          <img src="assets/figures/ex6/qupath-3models.jpg" alt="QuPath Load object classifier dialog showing classifier_ANN, classifier_RT, classifier_KNN and live counts in ring 3">
+          <figcaption>
+            <span class="zh"><strong>實操成功畫面（Part 2 第 23 分鐘）</strong>：三個模型（ANN/RT/KNN）齊全；點選 <code>ring 3</code> 左下角清楚顯示 <code>Num Detections: 79106</code>、<code>Num Immune cells: 60377</code>、<code>Num Tumor: 18729</code>！</span>
+            <span class="en"><strong>Verified success screen</strong>: all 3 models saved; selecting <code>ring 3</code> shows <code>Num Detections: 79106</code>, <code>Num Immune: 60377</code>, <code>Num Tumor: 18729</code>!</span>
+            <span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- PURE RING FORMULA -->
+      <h3 id="ratio"><span class="zh">步驟 7：最關鍵數學公式——為什麼同心環一定要「外圈減內圈」？</span><span class="en">Step 7: The Exact Concentric-Ring Subtraction Formulas</span></h3>
+      <p class="zh">
+        <strong>超高頻扣分點請看清楚！</strong>作業說明書給的 <code>#cc_z0 = 2686</code>、<code>#ic_z0 = 103</code> 只是一個「舉例（just an example）」。當你在 QuPath 裡點擊 <code>ring 1</code> 時，它顯示的 <code>#cc_z1</code> 其實包含了 <strong>整個大橢圓（也就是 Ring 0 + Ring 1 的總和！）</strong>。所以老師在他的 <code>tumour_risk_evaluation.xlsx</code> 裡明確做了兩步計算：
+      </p>
+      <p class="en">
+        <strong>Crucial detail!</strong> In QuPath, clicking <code>ring 1</code> returns the <em>cumulative total</em> inside the entire ellipse (Ring 0 + Ring 1 combined). In the lecturer's <code>tumour_risk_evaluation.xlsx</code>, you MUST subtract each inner zone to get pure annulus counts first:
+      </p>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 780 215" width="780" height="215" role="img" aria-label="Concentric Rings Subtraction Diagram">
+          <!-- Rings visual on left -->
+          <ellipse cx="145" cy="108" rx="125" ry="92" fill="#e7f6ee" stroke="#1b6b46" stroke-width="2.5"/>
+          <ellipse cx="145" cy="108" rx="95" ry="70" fill="#d9edf7" stroke="#1f5366" stroke-width="2.5"/>
+          <ellipse cx="145" cy="108" rx="64" ry="47" fill="#fdf3e3" stroke="#9a5b13" stroke-width="2.5"/>
+          <ellipse cx="145" cy="108" rx="34" ry="25" fill="#fdecec" stroke="#a32c2c" stroke-width="2.5"/>
+          <text x="145" y="112" text-anchor="middle" font-weight="700" font-size="12" fill="#a32c2c">Ring 0</text>
+          <text x="145" y="75" text-anchor="middle" font-weight="700" font-size="11.5" fill="#9a5b13">Ring 1</text>
+          <text x="145" y="51" text-anchor="middle" font-weight="700" font-size="11.5" fill="#1f5366">Ring 2</text>
+          <text x="145" y="30" text-anchor="middle" font-weight="700" font-size="11.5" fill="#1b6b46">Ring 3</text>
+
+          <!-- Explanation on right -->
+          <rect x="295" y="14" width="470" height="186" rx="12" fill="#f8f6f0" stroke="#dfd9cc" stroke-width="1.5"/>
+          <text x="315" y="40" font-weight="700" font-size="14" fill="#143642">Step A · 先把累積區域數 (#z) 減成純環帶數 (#r)</text>
+          <text x="315" y="64" font-family="Consolas, monospace" font-size="13" fill="#34404a">#cc_r0 = #cc_z0          |  #ic_r0 = #ic_z0</text>
+          <text x="315" y="84" font-family="Consolas, monospace" font-size="13" fill="#34404a">#cc_r1 = #cc_z1 - #cc_z0 |  #ic_r1 = #ic_z1 - #ic_z0</text>
+          <text x="315" y="104" font-family="Consolas, monospace" font-size="13" fill="#34404a">#cc_r2 = #cc_z2 - #cc_z1 |  #ic_r2 = #ic_z2 - #ic_z1</text>
+          <text x="315" y="124" font-family="Consolas, monospace" font-size="13" fill="#34404a">#cc_r3 = #cc_z3 - #cc_z2 |  #ic_r3 = #ic_z3 - #ic_z2</text>
+
+          <line x1="315" y1="138" x2="745" y2="138" stroke="#dfd9cc" stroke-width="1.5"/>
+          <text x="315" y="160" font-weight="700" font-size="14" fill="#143642">Step B · 再算每一環的癌細胞佔比 &amp; 免疫細胞佔比 (%)</text>
+          <text x="315" y="184" font-family="Consolas, monospace" font-size="13" fill="#a32c2c">ratio_cc_rk = #cc_rk / (#cc_rk + #ic_rk)</text>
+          <text x="645" y="184" font-family="Consolas, monospace" font-size="12" fill="#1b6b46">(兩者相加 = 100%)</text>
+        </svg>
+      </div>
+
+      <div class="grid">
+        <figure style="margin:0">
+          <img src="assets/figures/ex6/excel-formulas.jpg" alt="Professor's Excel sheet tumour_risk_evaluation.xlsx showing RT, NN, KNN counts and subtraction formulas">
+          <figcaption>
+            <span class="zh">老師示範的 <code>tumour_risk_evaluation.xlsx</code>（data 頁）：完整展示 RT / ANN / KNN 原始累積輸入與 <code>#cc_r1 = #cc_z1 - #cc_z0</code> 相減公式！</span>
+            <span class="en">Lecturer's <code>tumour_risk_evaluation.xlsx</code> (data tab): raw cumulative inputs &amp; pure-ring subtraction formulas for RT, ANN, KNN.</span>
+            <span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span>
+          </figcaption>
+        </figure>
+        <figure style="margin:0">
+          <img src="assets/figures/ex6/excel-pies.jpg" alt="Professor's Excel summary table and 4 Ring pie charts showing Cancer vs Immune percentages">
+          <figcaption>
+            <span class="zh">老師的 ratios 總表與四環圓餅圖：Ring 0（84% 癌）→ Ring 1（73% 癌 / 27% 免）→ Ring 2（12% 癌 / 88% 免）→ Ring 3（5% 癌 / 95% 免）！</span>
+            <span class="en">Lecturer's ratios summary &amp; 4 pie charts: Ring 0 (84% cancer) → Ring 1 (73% / 27%) → Ring 2 (12% / 88%) → Ring 3 (5% / 95%)!</span>
+            <span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- INTERACTIVE QUPATH RATIO CALCULATOR -->
+      <section class="interactive-box" id="calc-sec">
+        <div id="qupath-calculator">
+          <h3><span class="zh">🧮 互動式 QuPath 四環比例計算器（直接幫你算純環數 + 畫圖 + 產出報告表格！）</span><span class="en">🧮 Interactive QuPath 4-Ring Ratio Calculator</span></h3>
+          <p class="meta"><span class="zh">點下方按鈕可一鍵載入老師的 RT / ANN / KNN 實測數據，或直接改填你自己從 QuPath 抄出來的 <code>Num Tumor</code>（<code>#cc_z</code>）與 <code>Num Immune cells</code>（<code>#ic_z</code>）！</span><span class="en">Load the lecturer's verified RT / ANN / KNN numbers below, or type your own QuPath cumulative counts (<code>#cc_z</code>, <code>#ic_z</code>)!</span></p>
+
+          <div class="preset-row">
+            <span class="meta" style="font-weight:700"><span class="zh">載入老師示範預設：</span><span class="en">Load Demo Preset:</span></span>
+            <button type="button" class="pill-btn active" data-qp-preset="rt">Random Tree (RT)</button>
+            <button type="button" class="pill-btn" data-qp-preset="ann">Neural Network (ANN)</button>
+            <button type="button" class="pill-btn" data-qp-preset="knn">K Nearest NGB (KNN)</button>
+          </div>
+
+          <div class="calc-grid">
+            <div class="calc-field">
+              <label for="qp-cc-0">#cc_z0 (Ring 0 Tumor)</label>
+              <input id="qp-cc-0" type="number" min="0" value="7498">
+            </div>
+            <div class="calc-field">
+              <label for="qp-cc-1">#cc_z1 (Zone 1 Tumor)</label>
+              <input id="qp-cc-1" type="number" min="0" value="15733">
+            </div>
+            <div class="calc-field">
+              <label for="qp-cc-2">#cc_z2 (Zone 2 Tumor)</label>
+              <input id="qp-cc-2" type="number" min="0" value="19076">
+            </div>
+            <div class="calc-field">
+              <label for="qp-cc-3">#cc_z3 (Zone 3 Tumor)</label>
+              <input id="qp-cc-3" type="number" min="0" value="20642">
+            </div>
+
+            <div class="calc-field">
+              <label for="qp-ic-0">#ic_z0 (Ring 0 Immune)</label>
+              <input id="qp-ic-0" type="number" min="0" value="949">
+            </div>
+            <div class="calc-field">
+              <label for="qp-ic-1">#ic_z1 (Zone 1 Immune)</label>
+              <input id="qp-ic-1" type="number" min="0" value="3432">
+            </div>
+            <div class="calc-field">
+              <label for="qp-ic-2">#ic_z2 (Zone 2 Immune)</label>
+              <input id="qp-ic-2" type="number" min="0" value="25943">
+            </div>
+            <div class="calc-field">
+              <label for="qp-ic-3">#ic_z3 (Zone 3 Immune)</label>
+              <input id="qp-ic-3" type="number" min="0" value="58464">
+            </div>
+          </div>
+
+          <div id="qp-warn" class="note danger" style="display:none;margin:10px 0"></div>
+
+          <div class="ring-bars" id="qp-bars"></div>
+
+          <div class="table-wrap" style="margin:12px 0">
+            <table>
+              <thead>
+                <tr>
+                  <th><span class="zh">純環帶</span><span class="en">Pure Ring</span></th>
+                  <th><span class="zh">純癌細胞數 (#cc_r)</span><span class="en">Pure Cancer (#cc_r)</span></th>
+                  <th><span class="zh">純免疫細胞數 (#ic_r)</span><span class="en">Pure Immune (#ic_r)</span></th>
+                  <th><span class="zh">癌細胞佔比 (ratio_cc)</span><span class="en">Cancer % (ratio_cc)</span></th>
+                  <th><span class="zh">免疫細胞佔比 (ratio_ic)</span><span class="en">Immune % (ratio_ic)</span></th>
+                </tr>
+              </thead>
+              <tbody id="qp-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="note clinical" style="margin:10px 0"><p id="qp-interp"></p></div>
+
+          <div class="code-wrap">
+            <button type="button" class="copy-btn" data-copy-target="qp-md-out"><span class="zh">複製 Markdown 表格</span><span class="en">Copy Markdown Table</span></button>
+            <pre><code id="qp-md-out"></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: PART 3 CVAT & ROBOFLOW -->
+      <h2 id="robo">
+        <span class="section-badge gold">PART 3</span>
+        <span class="zh">第 3 段延伸 · 切片裁圖、CVAT 畫框與 Roboflow 目標檢測</span>
+        <span class="en">Part 3 Extension · Crops, CVAT Boxes &amp; Roboflow Detection</span>
+      </h2>
+      <p class="zh">
+        <strong>錄影 Part 2 後半（CVAT）與 Part 3（20:50，Roboflow）</strong>展示另一條深度學習路線：不用 QuPath 數全場細胞，而是把切片裁成高解析度小圖，手動標註特定細胞框，訓練物件偵測模型（Object Detection）。建議在報告中<strong>獨立成一節（選做加分項）</strong>，不要跟 QuPath 四環比例混在一起。
+      </p>
+      <p class="en">
+        Late Part 2 (CVAT) and Part 3 (Roboflow) demonstrate an alternative deep-learning object-detection workflow on exported crops. Include this as a separate section in your report, distinct from the QuPath ring ratios.
+      </p>
+
+      <article class="step gold">
+        <div class="num">1</div>
+        <div>
+          <h3><span class="zh">匯出切片小圖（保留檔名裡的座標！）</span><span class="en">Export Slide Crops (Keep Coordinate Filenames!)</span></h3>
+          <p class="zh">老師的 <code>selected_images</code> 資料夾共有 9 張 JPEG（每張約 3–4 MB），檔名例如 <code>tumor_026 (1, x=59641, y=100791, w=4144, h=4119).jpg</code>。括號裡的 <code>x, y, w, h</code> 記錄這張圖在 2.5 GB 原始切片上的精確像素位置，<strong>務必保留原檔名</strong>才能回溯來源。</p>
+          <p class="en">The 9 exported JPEGs (~3–4 MB each) encode exact slide coordinates in their filenames, e.g., <code>tumor_026 (1, x=59641, y=100791, w=4144, h=4119).jpg</code>—keep these names for traceability.</p>
+        </div>
+      </article>
+
+      <article class="step gold">
+        <div class="num">2</div>
+        <div>
+          <h3><span class="zh">在 CVAT（<code>app.cvat.ai</code>）畫矩形框標註 <code>stem cancer cell</code></span><span class="en">Draw Rectangle Annotations in CVAT (<code>app.cvat.ai</code>)</span></h3>
+          <p class="zh">在 CVAT 建立 Task 並設定標籤 <code>stem cancer cell</code>，選擇左側矩形框工具把目標細胞逐一框起來並存檔匯出（YOLO / COCO 格式）。如果直接上傳未標註的圖片到 Roboflow 會因缺少框標籤而無法訓練。</p>
+          <p class="en">Create a CVAT task with label <code>stem cancer cell</code>, draw tight rectangles around target cells, save, and export annotations alongside the images.</p>
+        </div>
+      </article>
+
+      <article class="step gold">
+        <div class="num">3</div>
+        <div>
+          <h3><span class="zh">上傳 Roboflow（Train 5 / Val 2 / Test 2）並客觀解讀超低 mAP</span><span class="en">Train on Roboflow (5/2/2 Split) &amp; Interpret Low mAP Honestly</span></h3>
+          <p class="zh">在 Roboflow 建立 Object Detection 專案，上傳 9 張裁圖與標註（劃分 <strong>Train 56% = 5 張、Valid 22% = 2 張、Test 22% = 2 張</strong>，不加前處理），點擊 <kbd>Train with Roboflow</kbd>。老師示範完成後的 Roboflow 3.0 Fast 模型在 8 張小資料集上得出 <strong>mAP 2.1%、Precision 0.9%、Recall 5.7%</strong>——這正是報告裡超棒的討論點：<strong>極小樣本（8–9 張圖）遠不足以訓練泛化良好的病理目標檢測器</strong>，只作為流程驗證示範！</p>
+          <p class="en">Upload the 9 labelled crops (5 train / 2 val / 2 test, no preprocessing) and click <kbd>Train with Roboflow</kbd>. On only 8–9 images, the demo model yields <strong>mAP 2.1%, Precision 0.9%, Recall 5.7%</strong>—an ideal discussion point showing that deep object detectors require far larger annotated datasets beyond a pipeline proof-of-concept.</p>
+        </div>
+      </article>
+
+      <div class="grid-3">
+        <figure style="margin:0">
+          <img src="assets/figures/ex6/cvat-boxes.jpg" alt="CVAT annotation workspace showing purple rectangles labelled stem cancer cell">
+          <figcaption><span class="zh">CVAT 標註畫面：以矩形框標註 <code>stem cancer cell</code>。</span><span class="en">CVAT workspace: rectangles labelled <code>stem cancer cell</code>.</span><span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span></figcaption>
+        </figure>
+        <figure style="margin:0">
+          <img src="assets/figures/ex6/roboflow-split.jpg" alt="Roboflow version showing 9 images split 5 train 2 valid 2 test">
+          <figcaption><span class="zh">Roboflow 版本設定：9 張圖（5 / 2 / 2 劃分）準備訓練。</span><span class="en">Roboflow version: 9 images (5/2/2 split) ready to train.</span><span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span></figcaption>
+        </figure>
+        <figure style="margin:0">
+          <img src="assets/figures/ex6/roboflow-result.jpg" alt="Roboflow trained model dashboard showing mAP 2.1 percent, Precision 0.9 percent, Recall 5.7 percent">
+          <figcaption><span class="zh">Roboflow 訓練結果：僅 8 張圖時 mAP 僅 2.1%（資料量過小的直接證據）。</span><span class="en">Roboflow result: mAP 2.1% on 8 images—clear proof of data scarcity.</span><span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span></figcaption>
+        </figure>
+      </div>
+
+      <!-- SECTION 6: INTERACTIVE CHECKLIST -->
+      <h2 id="checklist">
+        <span class="section-badge">06</span>
+        <span class="zh">練習六實操與報告自查清單（可互動勾選）</span>
+        <span class="en">Interactive Exercise 6 Lab &amp; Report Checklist</span>
+      </h2>
+      <p class="zh">完成勾選後，可到 <a href="cheatsheet.html#templates">速查手冊一鍵複製練習六與跨章總結範本</a>。</p>
+      <p class="en">Grab the Exercise 6 &amp; synthesis report templates on the <a href="cheatsheet.html#templates">Cheat Sheet</a>.</p>
+
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-check-id="ex6-1"><span><span class="zh">實驗一：完成 Kaggle/GitHub 影像分類筆記本（或 Teachable Machine），記錄網址、類別、訓練/測試數、多數類基線與評估指標</span><span class="en">Exp 1: Ran image notebook (or Teachable Machine) and recorded URL, classes, split, baseline &amp; metrics</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex6-2"><span><span class="zh">實驗一加分：自己改動一項設定（如解析度/Epochs/資料量）並寫出對準確率的影響（若附上 Colab 五類癌筆記本已清楚分開標示）</span><span class="en">Exp 1 bonus: Changed one hyperparameter/setting and explained its effect (kept Colab 5-cancer demo separate)</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex6-3"><span><span class="zh">QuPath 0.5.1：用全新空資料夾建專案，以 Brightfield (H&amp;E) 匯入 <code>Tumor_026.tif</code></span><span class="en">QuPath 0.5.1: Created project in an empty folder and imported <code>Tumor_026.tif</code> as Brightfield (H&amp;E)</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex6-4"><span><span class="zh">畫出並鎖定 <code>ROI 1</code>，接著用<strong>封閉橢圓/多邊形</strong>由內而外畫完並鎖定 <code>ring 0</code>～<code>ring 3</code>（確認非 Polyline 且類別留空）</span><span class="en">Drew &amp; locked <code>ROI 1</code> plus 4 closed ellipses/polygons (<code>ring 0–3</code>, unclassified, not Polyline)</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex6-5"><span><span class="zh">在高純度區域畫出 <code>sample_tumour</code>（設 Tumor）與 <code>sample_immune</code>（設 Immune cells）</span><span class="en">Drew small pure <code>sample_tumour</code> (Tumor) and <code>sample_immune</code> (Immune cells) patches</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex6-6"><span><span class="zh">對 <code>ROI 1</code> 執行 <code>Analyze → Cell detection</code>，確認每個 ring 都有非零 <code>Num Detections</code></span><span class="en">Ran <code>Analyze → Cell detection</code> on <code>ROI 1</code> and verified non-zero detections inside every ring</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex6-7"><span><span class="zh">訓練並儲存三種演算法分類器：<code>classifier_RT</code>、<code>classifier_ANN</code>、<code>classifier_KNN</code>，各截一張圖</span><span class="en">Trained, saved &amp; screenshotted all three classifiers: <code>classifier_RT</code>, <code>classifier_ANN</code>, <code>classifier_KNN</code></span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex6-8"><span><span class="zh">依序套用三個模型抄出四個環的細胞數，使用<strong>內外相減公式</strong>（或上方計算器）求出純環癌/免疫比例與環面積（µm²）</span><span class="en">Applied all 3 models, computed pure-ring counts via subtraction, and reported ratios + ring areas (µm²)</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex6-9"><span><span class="zh">選做：記錄 CVAT 矩形標註與 Roboflow 5/2/2 訓練結果（並單獨成節，客觀解釋小樣本限制）</span><span class="en">Optional: Documented CVAT boxes &amp; Roboflow 5/2/2 results in a separate section with small-sample caveats</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex6-10"><span><span class="zh">寫一段「練習五（已命名表格特徵）vs 練習六（自行建構像素/細胞特徵）」的跨章總結收尾，轉成 PDF 上傳 UMMoodle！</span><span class="en">Added a closing paragraph bridging Exercise 5 (tabular features) vs Exercise 6 (image/cell features) and exported PDF</span></span></label></li>
+      </ul>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <a href="exercise5.html">
+          <small><span class="zh">上一章</span><span class="en">Previous Chapter</span></small>
+          <strong><span class="zh">← 練習五 · 結構化表格教程</span><span class="en">← Exercise 5 · Structured Tables</span></strong>
+        </a>
+        <a href="cheatsheet.html">
+          <small><span class="zh">寫報告前必看</span><span class="en">Before You Write</span></small>
+          <strong><span class="zh">速查手冊、排雷 FAQ 與報告範本 →</span><span class="en">Cheat Sheet, FAQ &amp; Templates →</span></strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>CISC3017 Bioinformatics · Exercise 6 Unstructured Image Lab</span>
+    <span><a href="script.html#e6p2"><span class="zh">查看 QuPath 示範逐字講稿 →</span><span class="en">Read QuPath Timed Transcript →</span></a></span>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

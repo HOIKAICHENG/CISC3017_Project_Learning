@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CISC3017 · 速查手冊、名詞辭典、排雷 FAQ 與報告範本</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="lang-zh">
+  <a class="skip zh" href="#content">跳到正文</a>
+  <a class="skip en" href="#content">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="index.html">
+      <span class="code">CISC3017</span>
+      <div>
+        <strong class="zh">速查手冊與排雷指南</strong>
+        <strong class="en">Cheat Sheet &amp; Troubleshooting</strong>
+        <small class="zh">總對照表 · 名詞白話辭典 · 報告範本</small>
+        <small class="en">Comparison Matrix · Glossary · Report Templates</small>
+      </div>
+    </a>
+    <nav class="links" aria-label="Main navigation">
+      <a href="index.html"><span class="zh">總覽</span><span class="en">Overview</span></a>
+      <a href="exercise5.html"><span class="zh">練習五 · 表格</span><span class="en">Exercise 5</span></a>
+      <a href="exercise6.html"><span class="zh">練習六 · 影像</span><span class="en">Exercise 6</span></a>
+      <a class="here" href="cheatsheet.html"><span class="zh">速查與排雷</span><span class="en">Cheat Sheet</span></a>
+      <a href="script.html"><span class="zh">完整講稿</span><span class="en">Spoken Script</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh">繁體中文</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <p class="toc-title"><span class="zh">本頁目錄</span><span class="en">On This Page</span></p>
+      <a href="#matrix"><span class="zh">三資料集總比較表</span><span class="en">3-Dataset Matrix</span></a>
+      <a href="#glossary"><span class="zh">18 個核心名詞辭典</span><span class="en">Plain-Language Glossary</span></a>
+      <a href="#faq"><span class="zh">10 大常見報錯排雷</span><span class="en">Troubleshooting FAQ</span></a>
+      <a href="#templates"><span class="zh">一鍵複製報告範本</span><span class="en">Report Templates</span></a>
+    </aside>
+
+    <main id="content">
+      <p class="kicker"><span class="zh">做實驗與寫報告時必開的側邊手冊</span><span class="en">Bookmarkable Companion Reference</span></p>
+      <h1 class="zh">速查手冊、名詞辭典與排雷指南</h1>
+      <h1 class="en">Cheat Sheet, Glossary &amp; Troubleshooting</h1>
+      <p class="lede zh">做實驗遇到按鈕灰掉、SRplot 報錯、QuPath 細胞數為 0，或者寫報告不知道英文指標怎麼用白話解釋？直接查這一頁就能秒解。</p>
+      <p class="lede en">Hit a greyed-out button in Weka, an SRplot error, zero detections in QuPath, or unsure how to phrase a metric in your report? Every quick answer is gathered here.</p>
+
+      <h2 id="matrix">
+        <span class="section-badge">01</span>
+        <span class="zh">練習五三大資料集終極對照表</span>
+        <span class="en">Exercise 5 · Three-Dataset Master Matrix</span>
+      </h2>
+      <p class="zh">以下數字已直接與課程 <code>Lecture07_datasets</code> 原始檔案及老師示範核對無誤：</p>
+      <p class="en">Exact counts verified directly against the course <code>Lecture07_datasets</code> archive and demo recordings:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="zh">比較項目</span><span class="en">Dimension</span></th>
+              <th><span class="zh">案例 A · 肺癌</span><span class="en">Case A · Lung Cancer</span></th>
+              <th><span class="zh">案例 B · 腎臟病</span><span class="en">Case B · Kidney Disease</span></th>
+              <th><span class="zh">案例 C · 早期胃癌</span><span class="en">Case C · Early Gastric</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><span class="zh">一列代表什麼</span><span class="en">Unit of 1 Row</span></strong></td>
+              <td><span class="zh">1 位受訪者（生活習慣問卷）</span><span class="en">1 person (lifestyle survey)</span></td>
+              <td><span class="zh">1 位病患（臨床血清與尿液檢驗）</span><span class="en">1 patient (clinical lab panel)</span></td>
+              <td><span class="zh">內視鏡影像上的 1 個量測病灶區域</span><span class="en">1 measured mucosal lesion region</span></td>
+            </tr>
+            <tr>
+              <td><strong><span class="zh">核心檔案與規模</span><span class="en">Files &amp; Size</span></strong></td>
+              <td><code>LungCancer.csv/.arff</code>: 800 列 × 43 欄<br><code>LungCancer_cfs.csv</code>: 800 列 × 22 欄</td>
+              <td><code>KidneyDisease.csv</code>: 300 列 × 32 欄（8 類極不平衡）<br><code>KidneyDisease_rebalaned.csv</code>: 600 列 × 33 欄（6 類各 100）</td>
+              <td><code>EarlyGastricCancer.csv</code>: 7,710 列 × 27 欄<br><code>...BinaryClass.csv</code>: 7,710 列 × 26 欄</td>
+            </tr>
+            <tr>
+              <td><strong><span class="zh">目標欄位與類別</span><span class="en">Target &amp; Classes</span></strong></td>
+              <td><code>Class</code>：<code>0</code> 無癌 / <code>1</code> 肺癌<br>（示範 ARFF 464 vs 336，CSV 450 vs 350）</td>
+              <td><code>Disease_type</code>：膜性腎病 <code>mem_neph</code> 與各型 IgA 腎病（再平衡後 6 類各 100 筆）</td>
+              <td><code>Class</code>：<code>NEC</code>（非早期癌，4,758）vs <code>EC</code>（早期癌，2,952）</td>
+            </tr>
+            <tr>
+              <td><strong><span class="zh">多數類基線</span><span class="en">Majority Baseline</span></strong></td>
+              <td><strong>58.0%</strong>（ARFF）/ 56.3%（CSV）</td>
+              <td>原始 59.3%（178/300）<br>再平衡後 <strong>16.7%</strong>（100/600）</td>
+              <td><strong>61.7%</strong>（4,758 / 7,710）</td>
+            </tr>
+            <tr>
+              <td><strong><span class="zh">必刪 ID 欄位</span><span class="en">ID Cols to Remove</span></strong></td>
+              <td>第 1 欄 <code>ID</code>（<code>Remove -R 1</code>）</td>
+              <td>第 1 欄 <code>ID</code>（及再平衡檔裡的 <code>Disease_ID</code> 若與標籤重複！）</td>
+              <td>前 2 欄 <code>ROI, ClusterNum</code>（<code>Remove -R 1-2</code>）</td>
+            </tr>
+            <tr>
+              <td><strong><span class="zh">最關鍵特徵</span><span class="en">Top Features</span></strong></td>
+              <td>吸煙史三兄弟（<code>SmokeEachTime</code>、<code>TotalSmoked(Year)</code>、<code>SmokedAge</code>）、花生油、運動、飲食</td>
+              <td><strong>Anti-PLA2R</strong>（J48 根節點）、補體 <strong>C4、C3</strong>、尿蛋白、紅血球、肌酐、白蛋白</td>
+              <td><strong><code>MinFeret ≤ 29.342</code></strong>（根節點）、<code>Feret</code>、周長、圓度、堅實度、寬度</td>
+            </tr>
+            <tr>
+              <td><strong><span class="zh">模型表現與解讀</span><span class="en">Performance &amp; Meaning</span></strong></td>
+              <td>Weka J48 70.5%（Kappa 0.390）；Orange Tree AUC 0.603。屬<strong>中等訊號</strong>，吸煙三欄高度共線。</td>
+              <td>Orange 10 折：Tree <strong>AUC 0.924 / CA 85.7%</strong>；CN2 <strong>AUC 0.948 / CA 83.5%</strong>。屬<strong>強臨床標記</strong>！</td>
+              <td>連續幾何特徵使 Orange 樹高達 2,153 節點；分類靠的是「病灶大小與形狀」而非症狀。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="glossary">
+        <span class="section-badge teal">02</span>
+        <span class="zh">18 個核心名詞白話辭典（零基礎秒懂）</span>
+        <span class="en">18 Core Terms in Plain Language</span>
+      </h2>
+
+      <h3><span class="zh">A. 模型與評估指標</span><span class="en">A. Models &amp; Evaluation Metrics</span></h3>
+      <div class="grid">
+        <article class="card">
+          <h4>1. Nominal（名義型）vs Numeric（數值型）</h4>
+          <p class="zh"><strong>白話</strong>：<code>0</code> 和 <code>1</code> 在數值型看來是「可以做加減乘除的數字」，在名義型看來是「兩個類別標籤（有病 / 沒病）」。J48 分類樹和 Apriori 必須認得它是標籤，所以要先轉成 Nominal。</p>
+          <p class="en"><strong>Plain</strong>: Numeric treats 0 and 1 as arithmetic quantities; Nominal treats them as distinct category tags (healthy vs cancer). Classifiers like J48 and Apriori require Nominal targets.</p>
+        </article>
+        <article class="card">
+          <h4>2. 10-fold Cross-Validation（10 折交叉驗證）</h4>
+          <p class="zh"><strong>白話</strong>：把資料平均分成 10 份，輪流拿 9 份當練習題（訓練）、1 份當期末考（測試），考 10 次取平均。這樣能避免「把考題背起來」的虛高成績，且 Stratified（分層）確保每份的患病比例相同。</p>
+          <p class="en"><strong>Plain</strong>: Split data into 10 equal folds; train on 9, test on 1, rotate 10 times and average. Stratified CV keeps class proportions identical in every fold.</p>
+        </article>
+        <article class="card">
+          <h4>3. Majority-Class Baseline（多數類基線）</h4>
+          <p class="zh"><strong>白話</strong>：一個完全不學習的「笨模型」，永遠猜人數最多的那一類所能拿到的免費準確率。例如 58% 是健康人，猜全是健康就有 58%。任何機器學習模型都必須明顯贏過這個數字才有意義。</p>
+          <p class="en"><strong>Plain</strong>: The free accuracy of a dummy model that always guesses the largest class (e.g., 58% if 58% are healthy). Any useful classifier must beat this floor clearly.</p>
+        </article>
+        <article class="card">
+          <h4>4. Cohen’s Kappa（卡帕係數）</h4>
+          <p class="zh"><strong>白話</strong>：把「靠運氣猜對」扣掉之後的真實一致性（範圍 -1 到 1）。<strong>&lt; 0.2</strong> 極弱、<strong>0.2–0.4</strong> 一般/中等（肺癌 0.390）、<strong>0.4–0.6</strong> 中上、<strong>&gt; 0.8</strong> 非常優秀。</p>
+          <p class="en"><strong>Plain</strong>: Agreement beyond random chance (-1 to 1). &lt;0.2 poor, 0.2–0.4 fair/moderate (lung 0.390), 0.4–0.6 moderate–good, &gt;0.8 strong.</p>
+        </article>
+        <article class="card">
+          <h4>5. Confusion Matrix（混淆矩陣）與 Recall（召回率）</h4>
+          <p class="zh"><strong>白話</strong>：把「真的有病卻被猜沒病（偽陰性 FN）」抓出來看的表格。在醫療上<strong>漏診（FN）代價最大</strong>！類別 1 的召回率 = 抓出來的病人 ÷ 全部真正病人。</p>
+          <p class="en"><strong>Plain</strong>: Breaks down correct predictions vs errors. In medicine, False Negatives (missed patients) are costliest. Class-1 Recall = TP / (TP + FN).</p>
+        </article>
+        <article class="card">
+          <h4>6. AUC（ROC 曲線下面積）與 MCC</h4>
+          <p class="zh"><strong>白話</strong>：<strong>AUC</strong> 衡量模型「把一個真正患病者排在健康者前面」的排序能力：<code>0.50</code> 等於丟銅板（如肺癌 CN2 的 0.502），<code>1.00</code> 完美（腎病 CN2 高達 0.948）。<strong>MCC</strong> 是同時看混淆矩陣四格的綜合相關指標，不怕類別不平衡。</p>
+          <p class="en"><strong>Plain</strong>: <strong>AUC</strong> measures ranking ability (0.50 = coin flip, 1.00 = perfect). <strong>MCC</strong> summarizes all four confusion-matrix cells and stays reliable under class imbalance.</p>
+        </article>
+      </div>
+
+      <h3><span class="zh">B. 特徵篩選、關聯規則與可解釋 AI（XAI）</span><span class="en">B. Feature Selection, Rules &amp; XAI</span></h3>
+      <div class="grid">
+        <article class="card">
+          <h4>7. CFS（Correlation-based Feature Selection）</h4>
+          <p class="zh"><strong>白話</strong>：挑出一組「<strong>跟疾病高度相關，但彼此之間不重複</strong>」的黃金精簡欄位。能把肺癌 42 欄砍半成 20 欄，去掉冗餘並減少過擬合。</p>
+          <p class="en"><strong>Plain</strong>: Selects a compact subset of features strongly correlated with the class yet minimally correlated with each other—cutting lung features roughly in half.</p>
+        </article>
+        <article class="card">
+          <h4>8. Chi-Squared（卡方檢定排序）</h4>
+          <p class="zh"><strong>白話</strong>：逐一檢查每個欄位和類別有沒有統計關聯並打分排序。缺點是<strong>單獨打分</strong>，所以如果三個吸煙欄位都在講同一件事，三個都會拿高分。</p>
+          <p class="en"><strong>Plain</strong>: Scores each feature independently for association with the class. Because it evaluates columns one by one, redundant correlated features all rank high together.</p>
+        </article>
+        <article class="card">
+          <h4>9. Discretize（離散化 / 分箱）</h4>
+          <p class="zh"><strong>白話</strong>：把連續數字（例如吸煙 0～40 年）切成 5 個區間（極低、低、中、高、極高），並自動轉成文字標籤（如 <code>(-inf-0.186667]</code>），讓只能數標籤出現次數的 Apriori 跑得動。</p>
+          <p class="en"><strong>Plain</strong>: Cuts continuous numbers into discrete bins (e.g., 5 bins: very low → very high) and turns them into nominal labels so Apriori can count co-occurrences.</p>
+        </article>
+        <article class="card">
+          <h4>10. Support、Confidence、Lift（支持度、信心度、提升度）</h4>
+          <p class="zh"><strong>白話</strong>：<strong>Support</strong> = 這個組合佔全部樣本幾成（常見嗎？）；<strong>Confidence</strong> = 符合左邊條件的人裡，有幾成得到右邊結論；<strong>Lift</strong> = 信心度 ÷ 基礎比例。<strong>Lift ≈ 1 代表沒啥預測力</strong>，只有 Lift 明顯 &gt; 1 才算真關聯！</p>
+          <p class="en"><strong>Plain</strong>: <strong>Support</strong> = how common the pattern is; <strong>Confidence</strong> = P(consequent | antecedent); <strong>Lift</strong> = confidence / base rate. Lift ≈ 1 means no real predictive lift over chance.</p>
+        </article>
+        <article class="card">
+          <h4>11. Orange Explain Model（SHAP 蜂群圖）</h4>
+          <p class="zh"><strong>白話</strong>：卡方只能說「吸煙很重要」，卻沒說「抽越多越容易得癌，還是越少越容易」。Explain Model 用點在<strong>右邊（推向患病）</strong>或<strong>左邊（推向健康）</strong>搭配<strong>顏色（紅=高值、藍=低值）</strong>，直接指出影響方向！</p>
+          <p class="en"><strong>Plain</strong>: Unlike chi-squared, Explain Model shows direction: dots to the right push toward the target class, dots to the left push away, and colour encodes high vs low feature values.</p>
+        </article>
+        <article class="card">
+          <h4>12. CN2 Rule Induction 與 HotSpot</h4>
+          <p class="zh"><strong>白話</strong>：兩者都產生人類直接讀得懂的 <code>IF ... THEN ...</code> 規則。<strong>HotSpot</strong> 在 Weka 裡專門找「讓目標類別比例變高」的局部高風險區段；<strong>CN2</strong> 在 Orange 裡產生一整套有序或無序的分類規則清單。</p>
+          <p class="en"><strong>Plain</strong>: Both output human-readable <code>IF–THEN</code> rules. <strong>HotSpot</strong> (Weka) finds segments that enrich a target value; <strong>CN2</strong> (Orange) induces a full classification rule set.</p>
+        </article>
+      </div>
+
+      <h3><span class="zh">C. 形態測量、數位病理與目標檢測</span><span class="en">C. Morphometry, Digital Pathology &amp; Object Detection</span></h3>
+      <div class="grid">
+        <article class="card">
+          <h4>13. Feret &amp; MinFeret（費雷特直徑 / 最小卡尺直徑）</h4>
+          <p class="zh"><strong>白話</strong>：想像拿一把游標卡尺夾住一個不規則形狀的胃黏膜病灶：<strong>Feret</strong> 是能夾出的「最長距離」，<strong>MinFeret</strong> 是「最窄距離」（單位為像素）。胃癌決策樹第一刀 <code>MinFeret ≤ 29.342</code> 就是按病灶大小分組。</p>
+          <p class="en"><strong>Plain</strong>: Imagine measuring an irregular particle with calipers: <strong>Feret</strong> is the longest caliper length, <strong>MinFeret</strong> is the narrowest caliper width (in pixels).</p>
+        </article>
+        <article class="card">
+          <h4>14. Brightfield H&amp;E 與 WSI（全切片影像）</h4>
+          <p class="zh"><strong>白話</strong>：<strong>H&amp;E 染色</strong>把細胞核染成藍紫色、細胞質染成粉紅色。<strong>WSI</strong>（如 2.5 GB 的 <code>Tumor_026.tif</code>）是超高倍數掃描的巨型顯微鏡圖，因此 QuPath 會建立金字塔（Pyramids）讓你像 Google 地圖一樣順暢縮放。</p>
+          <p class="en"><strong>Plain</strong>: <strong>H&amp;E</strong> stains nuclei purple-blue and cytoplasm pink. A <strong>WSI</strong> (like 2.5 GB <code>Tumor_026.tif</code>) is a gigapixel scan navigated via multi-resolution pyramids like Google Maps.</p>
+        </article>
+        <article class="card">
+          <h4>15. ROI 與 Concentric Rings（同心環）</h4>
+          <p class="zh"><strong>白話</strong>：<strong>ROI</strong>（感興趣區域）先框出要分析的腫瘤範圍，避免跑整張 2.5 GB 圖當機；<strong>四個同心環（ring 0–3）</strong>從核心向外擴張，用來量度「免疫細胞攻進來多深」以及「癌細胞往外擴散多遠」。</p>
+          <p class="en"><strong>Plain</strong>: An <strong>ROI</strong> bounds your working tumour area so the PC doesn’t freeze. Four concentric rings (<code>ring 0–3</code>) measure inward immune infiltration vs outward tumour invasion.</p>
+        </article>
+        <article class="card">
+          <h4>16. RT / ANN / KNN（QuPath 三大物件分類器）</h4>
+          <p class="zh"><strong>白話</strong>：同一個細胞測量資料，交給三種不同演算法投票：<strong>RT</strong>（隨機森林多棵決策樹）、<strong>ANN</strong>（多層類神經網路）、<strong>KNN</strong>（看最像的 K 個鄰居是誰）。如果三者算出的四環趨勢一致，結論就非常穩健！</p>
+          <p class="en"><strong>Plain</strong>: Three distinct algorithms classifying detected cells: <strong>RT</strong> (Random Trees), <strong>ANN</strong> (Neural Network), and <strong>KNN</strong> (K-Nearest Neighbors). Agreement across all three validates your spatial trend.</p>
+        </article>
+        <article class="card">
+          <h4>17. Bounding Box（邊界框）vs Object Classification</h4>
+          <p class="zh"><strong>白話</strong>：QuPath 是先自動分割細胞核再分類（每個細胞一組幾何+染色特徵）；CVAT + Roboflow 則是直接在影像像素上畫矩形框 <code>(x, y, w, h)</code> 教深度學習模型直接找特定目標（如 <code>stem cancer cell</code>）。</p>
+          <p class="en"><strong>Plain</strong>: QuPath segments nuclei first and classifies measurement vectors; CVAT + Roboflow trains deep detectors directly on pixel boxes <code>(x, y, w, h)</code>.</p>
+        </article>
+        <article class="card">
+          <h4>18. mAP（Mean Average Precision）</h4>
+          <p class="zh"><strong>白話</strong>：目標檢測（Roboflow）的核心成績單，同時評估「框的位置準不準」和「類別猜對沒」。資料只有 8–9 張圖時 mAP 會極低（例如老師示範的 2.1%），這正好證明深度目標檢測需要大量標註樣本！</p>
+          <p class="en"><strong>Plain</strong>: Primary object-detection metric combining box localization and class accuracy. With only 8–9 images, mAP stays tiny (e.g., 2.1% in the demo)—demonstrating why deep detectors need far more labelled crops.</p>
+        </article>
+      </div>
+
+      <h2 id="faq">
+        <span class="section-badge gold">03</span>
+        <span class="zh">10 大真實踩雷與報錯排雷 FAQ</span>
+        <span class="en">Top 10 Real-World Troubleshooting FAQs</span>
+      </h2>
+
+      <details class="accordion" open>
+        <summary><span class="zh">1. Weka：選了 J48，但 Start 按鈕是灰色的不能按！</span><span class="en">1. Weka: J48 Start button is greyed out!</span></summary>
+        <div class="acc-body">
+          <p class="zh"><strong>原因</strong>：CSV 的最後一欄 <code>Class</code> 內容是 <code>0</code> 和 <code>1</code>，Weka 預設把它當成「連續數字（Numeric）」，而 J48 分類樹只能處理名義型類別（Nominal）。<br><strong>解法</strong>：回到 <kbd>Preprocess</kbd> → <kbd>Filter</kbd> → <code>unsupervised → attribute → NumericToNominal</code>，把 <code>attributeIndices</code> 改成 <code>last</code>，點 <kbd>Apply</kbd>。</p>
+          <p class="en"><strong>Cause</strong>: Weka reads 0/1 in CSV as Numeric, while J48 needs a Nominal class.<br><strong>Fix</strong>: Go to <kbd>Preprocess</kbd> → <kbd>Filter</kbd> → <code>unsupervised → attribute → NumericToNominal</code>, set <code>attributeIndices</code> to <code>last</code>, and click <kbd>Apply</kbd>.</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span class="zh">2. Weka：Associate 分頁裡找不到 HotSpot，或 Apriori 的 Start 按鈕灰掉！</span><span class="en">2. Weka: HotSpot missing, or Apriori Start button disabled!</span></summary>
+        <div class="acc-body">
+          <p class="zh"><strong>找不到 HotSpot</strong>：到 GUI Chooser → <kbd>Tools</kbd> → <kbd>Package manager</kbd>，點 Refresh cache，搜尋 <code>hotSpot</code> 安裝後<strong>完全關閉並重開 Weka</strong>。<br><strong>Apriori 按鈕灰掉</strong>：Apriori 要求<strong>全部屬性</strong>都是名義型（Nominal），不可有數值欄！回到 <kbd>Preprocess</kbd> 套用 <code>unsupervised → attribute → Discretize</code>（設 <code>bins = 5</code>），Apply 後所有數值欄會自動分箱並轉為 Nominal，此時 Apriori 就能按了！</p>
+          <p class="en"><strong>Missing HotSpot</strong>: Install <code>hotSpot</code> via GUI Chooser → <kbd>Tools</kbd> → <kbd>Package manager</kbd> and restart Weka.<br><strong>Disabled Apriori</strong>: Apriori requires ALL attributes to be nominal. Apply <code>unsupervised → attribute → Discretize</code> (<code>bins = 5</code>) on <kbd>Preprocess</kbd> first.</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span class="zh">3. Weka：Apriori 跑完沒有規則，或全部只出現 Class = 0？</span><span class="en">3. Weka: Apriori outputs zero rules or only Class = 0?</span></summary>
+        <div class="acc-body">
+          <p class="zh"><strong>這是正常現象（老師課堂也遇到！）</strong>：先點開 Apriori 參數，把 <code>car</code> 設成 <code>True</code>（只找指向類別的規則），並把 <code>minMetric</code>（最小信心度）從預設 0.9 調低到 <code>0.5</code>，<code>numRules</code> 調成 20 或 50。若仍然都是 <code>Class = 0</code>，正是因為 Class 0 佔多數（58%），代表這份資料缺乏高支持度指向 Class 1 的規則——把這個發現寫進報告並切換到 <strong>HotSpot</strong> 找局部高風險子群，反而超加分！</p>
+          <p class="en"><strong>Expected!</strong> Set <code>car = True</code> (Class Association Rules), lower <code>minMetric</code> from 0.9 to <code>0.5</code>, and raise <code>numRules</code> to 20–50. If Class 0 still dominates, that is a valid finding (base-rate dominance); report it and switch to <strong>HotSpot</strong> for targeted subgroups.</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span class="zh">4. SRplot：貼上腎臟病或肺癌表格後網頁報錯（Error message）！</span><span class="en">4. SRplot throws an error when pasting Excel data!</span></summary>
+        <div class="acc-body">
+          <p class="zh"><strong>原因</strong>：SRplot 頁面頂端「Read before use」明寫：欄位名稱不能含特殊符號（<code># &lt; &gt; % ( ) /</code>）、中文、空白或全為文字的欄位（例如 <code>Disease_type</code> 文字串，或腎臟病表裡的結尾空白 <code>urine protein </code>）。<br><strong>解法</strong>：在 Excel 裡先只複製純數值欄（含數值型 <code>Class</code> 或 <code>Disease_ID</code>），把標題裡的括號與斜線刪掉或換成底線 <code>_</code>，再貼進 SRplot。</p>
+          <p class="en"><strong>Cause</strong>: SRplot rejects non-numeric columns and special characters (<code># &lt; &gt; % ( ) /</code>) or trailing spaces in headers.<br><strong>Fix</strong>: Paste only numeric columns (use numeric <code>Class</code> / <code>Disease_ID</code>), clean brackets/slashes from headers in Excel, then resubmit.</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span class="zh">5. RapidMiner：打開 .rmp 檔報錯找不到檔案，或 Weight by Chi Squared 失敗！</span><span class="en">5. RapidMiner: .rmp file cannot find data or Weight by Chi Squared fails!</span></summary>
+        <div class="acc-body">
+          <p class="zh"><strong>找不到資料</strong>：老師的 <code>.rmp</code> 裡 <code>Retrieve</code> 指向他自己電腦的 Repository。請刪掉 <code>Retrieve</code>，從 Operators 拖入 <strong>Read CSV</strong>，選你自己電腦解壓出來的 CSV。<br><strong>Weight by Chi Squared 報錯</strong>：必須在前面加上 <strong>Set Role</strong>，將 <code>attribute name</code> 設成 <code>Class</code>（或 <code>Disease_type</code>），<code>target role</code> 設成 <code>label</code>！</p>
+          <p class="en"><strong>Missing data</strong>: Replace the professor’s <code>Retrieve</code> operator with <strong>Read CSV</strong> pointing to your local CSV.<br><strong>Chi-squared error</strong>: Insert <strong>Set Role</strong> before it and set <code>Class</code> (or <code>Disease_type</code>) to <code>label</code>.</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span class="zh">6. Orange：打開 .ows 檔案後，Test and Score 或 Explain Model 沒反應 / 出現警告！</span><span class="en">6. Orange: Test and Score or Explain Model shows a warning or empty plot!</span></summary>
+        <div class="acc-body">
+          <p class="zh"><strong>99% 是忘了設 Target 欄！</strong>雙擊畫布最左邊的 <strong>File</strong> 元件，重新選取你電腦上的 CSV（例如 <code>LungCancer_cfs.csv</code>），然後在下方的欄位列表中找到 <code>Class</code>，把 Role 從 <code>feature</code> 雙擊改成 <strong><code>target</code></strong>（並確認 Type 為 <code>categorical</code>），最後按 <strong>Apply</strong>！別忘了順手把 <code>ID</code> 欄設為 <code>skip</code> 或 <code>meta</code>。</p>
+          <p class="en"><strong>99% of the time you forgot to set the Target!</strong> Double-click the <strong>File</strong> widget, reload your local CSV, change <code>Class</code> Role to <strong><code>target</code></strong> (Type: <code>categorical</code>), set <code>ID</code> to <code>skip</code>/<code>meta</code>, and click <strong>Apply</strong>.</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span class="zh">7. QuPath：點 Create project 時跳出錯誤，不讓我建立專案！</span><span class="en">7. QuPath refuses to create a project in my folder!</span></summary>
+        <div class="acc-body">
+          <p class="zh"><strong>原因</strong>：QuPath 嚴格規定專案資料夾必須是<strong>100% 空資料夾</strong>。不要選已經放了 <code>Tumor_026.tif</code> 的資料夾！請新建一個空資料夾（例如 <code>qupath_proj_01</code>）再選取它，之後才按 <kbd>Add images</kbd> 把 TIFF 匯入。</p>
+          <p class="en"><strong>Cause</strong>: QuPath requires a strictly <strong>empty</strong> directory. Create a brand-new empty folder first, select it, and then use <kbd>Add images</kbd> to import <code>Tumor_026.tif</code>.</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span class="zh">8. QuPath：點 ring 0 看左側面板，Num Detections 居然是 0！</span><span class="en">8. QuPath shows Num Detections = 0 inside my rings!</span></summary>
+        <div class="acc-body">
+          <p class="zh"><strong>最常見兩個原因（老師自己在 Part 1 也中招過！）</strong>：<br>1. 你用了<strong>開放線條（Polyline）</strong>去畫圈，沒有封閉成面！請一定要使用工具列的<strong>橢圓工具（Ellipse）</strong>或封閉多邊形（Polygon），確認左側 <code>ROI</code> 顯示為 <code>Ellipse</code> 或 <code>Polygon</code>（不要是 <code>Polyline</code>）。<br>2. 忘了先對 <code>ROI 1</code> 執行 <kbd>Analyze</kbd> → <kbd>Cell detection</kbd> → <kbd>Cell detection</kbd> → <kbd>Run</kbd>！</p>
+          <p class="en"><strong>Two classic causes (even the lecturer hit #1 in Part 1!)</strong>:<br>1. You drew an open <code>Polyline</code> instead of a closed <code>Ellipse</code>/<code>Polygon</code>. Open lines cannot enclose detections.<br>2. You haven’t run <kbd>Analyze</kbd> → <kbd>Cell detection</kbd> → <kbd>Cell detection</kbd> on <code>ROI 1</code> yet.</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span class="zh">9. QuPath：訓練分類器後，結果幾乎全是同一類（或過度擬合）？</span><span class="en">9. QuPath classifier predicts almost everything as one class!</span></summary>
+        <div class="acc-body">
+          <p class="zh"><strong>原因</strong>：訓練樣本 <code>sample_tumour</code> 和 <code>sample_immune</code> 沒有設好對應類別，或者把整個 <code>ring 0</code> 誤標成 <code>Tumor</code> 了！<br><strong>解法</strong>：檢查左側 Annotations 清單：4 個 ring 的 Classification 必須維持<strong>空白</strong>且<strong>上鎖（Lock）</strong>；只有兩個小小的純樣本框分別設為 <code>Tumor</code> 與 <code>Immune cells</code>（可用 <code>Set selected</code> 指定）。</p>
+          <p class="en"><strong>Cause</strong>: Either training patches weren’t assigned classes, or an entire ring was accidentally labelled as Tumor.<br><strong>Fix</strong>: Keep all 4 rings unclassified and locked. Only the two small, visually pure training patches should be classified as <code>Tumor</code> and <code>Immune cells</code>.</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary><span class="zh">10. Roboflow：按了訓練卻報錯「沒有標註（No annotations）」？</span><span class="en">10. Roboflow training fails with "no annotations"!</span></summary>
+        <div class="acc-body">
+          <p class="zh"><strong>原因</strong>：只上傳了從 QuPath 匯出的純 JPEG 裁圖，忘記帶入在 CVAT 畫好的矩形標註檔（例如 YOLO / COCO / VOC XML 格式）或在 Roboflow 線上標註。<br><strong>解法</strong>：在 CVAT 畫完 <code>stem cancer cell</code> 框後，Export annotations 與圖片一起拖進 Roboflow Upload，確認每張圖都顯示有綠色標註框再按 Generate Version → Train。</p>
+          <p class="en"><strong>Cause</strong>: You uploaded raw JPEGs without bounding-box labels.<br><strong>Fix</strong>: Export your CVAT box annotations (YOLO/COCO/VOC) and upload both images and labels together (or label directly in Roboflow) before generating a version.</p>
+        </div>
+      </details>
+
+      <h2 id="templates">
+        <span class="section-badge purple">04</span>
+        <span class="zh">一鍵複製 · 高分報告段落範本</span>
+        <span class="en">Copy-Ready Report Writing Templates</span>
+      </h2>
+      <p class="zh">把下面中括號 <code>[...]</code> 換成你自己的實驗數據，就能寫出結構完整、臨床與演算法兼具的報告段落！</p>
+      <p class="en">Replace bracketed placeholders <code>[...]</code> with your own numbers and screenshots to produce clear, rubric-aligned report sections.</p>
+
+      <h3><span class="zh">範本 A：練習五單一資料集分析段落</span><span class="en">Template A: Exercise 5 Single-Case Analysis</span></h3>
+      <div class="code-wrap">
+        <button type="button" class="copy-btn" data-copy-target="tpl-ex5"><span class="zh">複製範本</span><span class="en">Copy</span></button>
+        <pre id="tpl-ex5"><span class="zh">【資料集與目標定義】
+本實驗使用 [LungCancer / KidneyDisease_rebalaned / EarlyGastricCancer] 結構化資料集，共 [N] 筆樣本與 [P] 個特徵，每一列代表 [一位受訪者 / 一位腎病患者 / 一個內視鏡病灶區域]。目標類別為 [Class / Disease_type]，多數類佔比（基準線）為 [XX.X%]。前處理階段已將目標欄轉為名義型（Nominal），並移除識別碼欄位 [ID / ROI, ClusterNum] 以避免資料洩漏。
+
+【分類效能評估】
+在 Weka 使用 J48（-C 0.25 -M 2）進行 10 折分層交叉驗證，分類準確率達 [XX.X%]，較多數類基線提升 [+X.X] 個百分點，Cohen's Kappa 為 [0.XXX]（代表 [中等/優良] 的非隨機一致性）。由混淆矩陣可見，患病類別的召回率（Recall）為 [XX.X%]，仍有 [X] 筆患病樣本被誤判為對照組，此為臨床篩檢需關注的主要誤差。
+
+【多工具特徵一致性與臨床解讀】
+綜合 Weka 決策樹分裂、卡方排序、SRplot 相關熱圖、RapidMiner 權重與 Orange Explain Model，跨工具一致指向的關鍵特徵包括 [特徵1、特徵2、特徵3]。其中在 Explain Model 可見 [某特徵] 數值越高越將預測推向患病類。需注意 [例如：吸煙相關特徵高度共線 / Apriori 規則信心度接近多數類基線，Lift ≈ 1.01，僅反映常見組合而非強診斷規則]。在臨床上，這反映本資料集主要透過 [生活習慣 / 血清學免疫標記 / 病灶幾何大小 MinFeret] 區分病況。</span><span class="en">[Dataset &amp; Unit of Analysis]
+This experiment analyzes the structured [LungCancer / KidneyDisease_rebalanced / EarlyGastricCancer] table ([N] rows, [P] features), where each row represents [one participant / one patient lab panel / one measured endoscopic lesion]. The target column is [Class / Disease_type] with a majority-class baseline of [XX.X%]. Before modeling, the target was converted to Nominal and identifier column(s) [ID / ROI, ClusterNum] were removed to prevent memorization.
+
+[Classifier Performance]
+Under 10-fold stratified cross-validation in Weka, J48 (-C 0.25 -M 2) achieved [XX.X%] accuracy (+[X.X] pp above the majority baseline) with Kappa = [0.XXX]. From the confusion matrix, recall for the disease class was [XX.X%], with [X] false negatives—the primary clinical risk to monitor.
+
+[Cross-Tool Feature Agreement &amp; Clinical Interpretation]
+Across J48 splits, chi-squared ranking, SRplot correlation heatmap, RapidMiner weights, and Orange Explain Model, the consistently top-ranked features are [Feature 1, Feature 2, Feature 3]. Orange Explain Model confirms that [higher/lower] values of [Feature 1] push predictions toward the disease class. Caveats include [e.g., strong collinearity among smoking variables / Apriori confidence near the base rate with lift ≈ 1.01]. Clinically, this reflects separation driven by [lifestyle habits / clinical serology / lesion geometry such as MinFeret].</span></pre>
+      </div>
+
+      <h3><span class="zh">範本 B：練習六實驗二（QuPath 四環轉移風險）與總結段落</span><span class="en">Template B: Exercise 6 QuPath 4-Ring Analysis &amp; Synthesis</span></h3>
+      <div class="code-wrap">
+        <button type="button" class="copy-btn" data-copy-target="tpl-ex6"><span class="zh">複製範本</span><span class="en">Copy</span></button>
+        <pre id="tpl-ex6"><span class="zh">【QuPath 空間分環與三分類器設計】
+本實驗於 QuPath 0.5.1 載入明場 H&amp;E 乳癌全切片影像 Tumor_026.tif，選定腫瘤工作區域 ROI 1 後，使用封閉橢圓依序繪製由內而外四個同心環（ring 0 至 ring 3），並於高純度區域標註小型訓練樣本 sample_tumour（Tumor）與 sample_immune（Immune cells）。執行 Cell Detection 共偵測出 [N] 個細胞後，以全部測量特徵分別訓練並儲存三種物件分類器：Random Trees（classifier_RT）、Artificial Neural Network（classifier_ANN）與 K-Nearest Neighbors（classifier_KNN）。
+
+【純環帶細胞比例與轉移風險評估】
+由於同心環為巢狀包含關係，各環帶之純細胞數均以外圈減內圈計算（#cc_rk = #cc_zk − #cc_z(k-1)），再求得癌細胞佔比 ratio_cc_rk = #cc_rk / (#cc_rk + #ic_rk)。三種演算法均呈現高度一致的空間梯度（作業說明書之 2686 與 103 僅為示例，下表均為本人實測數據）：
+- 內側兩環（Ring 0 核心 [XX%] 癌細胞 → Ring 1 內緣免疫細胞提升至 [XX%]），反映免疫細胞正向腫瘤核心滲透。
+- 外側兩環（Ring 2 邊界免疫細胞佔 [XX%] → Ring 3 最外圍癌細胞降至 [XX%]），顯示免疫防線在邊界佔優，向外擴散之癌細胞比例低。
+
+【練習五與練習六跨章總結】
+練習五處理的是特徵已命名好的結構化表格，重點在於評估分類器、辨識共線性與解釋特徵貢獻；練習六面對沒有欄位的原始病理影像，必須先定義分析單位（整張圖、分割後的單一細胞或目標邊框），透過 QuPath 量化細胞形態染色或透過深度學習直接從像素學習，完整銜接了生物醫學機器學習的兩大範式。</span><span class="en">[QuPath Spatial Rings &amp; Three Classifiers]
+Using QuPath 0.5.1 on the brightfield H&amp;E breast-cancer slide Tumor_026.tif, I defined ROI 1 and drew four closed concentric ellipses (ring 0 to ring 3) plus two small pure training patches (sample_tumour and sample_immune). After running Cell Detection ([N] detected cells), I trained and saved three object classifiers on all measurements: Random Trees (classifier_RT), Artificial Neural Network (classifier_ANN), and K-Nearest Neighbors (classifier_KNN).
+
+[Pure-Ring Proportions &amp; Metastasis Risk]
+Because the rings are nested, pure annulus counts were computed by subtracting each inner zone (#cc_rk = #cc_zk − #cc_z(k-1)), followed by proportion ratios ratio_cc_rk = #cc_rk / (#cc_rk + #ic_rk). (The sheet's 2686 and 103 were treated only as an arithmetic example.) All three classifiers showed a consistent spatial gradient:
+- Inner pair (Ring 0 core [XX%] cancer → Ring 1 immune share rises to [XX%]), indicating inward immune infiltration.
+- Outer pair (Ring 2 border [XX%] immune → Ring 3 periphery only [XX%] cancer), suggesting immune cells largely hold the tumour boundary with limited outward escape.
+
+[Synthesis Across Exercises 5 and 6]
+In Exercise 5, structured features arrived already named, so the goal was modeling, feature selection, and clinical explainability. In Exercise 6, raw pixels had no column names—we had to construct the unit of analysis (whole image, segmented cell, or bounding box) via QuPath morphometry or neural networks, bridging tabular and visual biomedical machine learning.</span></pre>
+      </div>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <a href="index.html">
+          <small><span class="zh">回到首頁</span><span class="en">Home</span></small>
+          <strong><span class="zh">← 總覽與學習路線圖</span><span class="en">← Overview &amp; Roadmap</span></strong>
+        </a>
+        <a href="exercise5.html">
+          <small><span class="zh">開始實操</span><span class="en">Start Lab</span></small>
+          <strong><span class="zh">練習五 · 結構化表格 →</span><span class="en">Exercise 5 · Tables →</span></strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>CISC3017 Bioinformatics · University of Macau</span>
+    <span><a href="script.html"><span class="zh">查看完整帶時間軸講稿 →</span><span class="en">Browse Full Timed Transcript →</span></a></span>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

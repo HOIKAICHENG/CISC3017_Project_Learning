@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CISC3017 · 練習五詳細教程（結構化資料三案例）</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="lang-zh">
+  <a class="skip zh" href="#content">跳到正文</a>
+  <a class="skip en" href="#content">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="index.html">
+      <span class="code">CISC3017</span>
+      <div>
+        <strong class="zh">練習五 · 結構化表格教程</strong>
+        <strong class="en">Exercise 5 · Structured Data</strong>
+        <small class="zh">肺癌 · 腎臟病 · 早期胃癌（5 套工具全拆解）</small>
+        <small class="en">Lung · Kidney · Gastric (5-Tool Walkthrough)</small>
+      </div>
+    </a>
+    <nav class="links" aria-label="Main navigation">
+      <a href="index.html"><span class="zh">總覽</span><span class="en">Overview</span></a>
+      <a class="here" href="exercise5.html"><span class="zh">練習五 · 表格</span><span class="en">Exercise 5</span></a>
+      <a href="exercise6.html"><span class="zh">練習六 · 影像</span><span class="en">Exercise 6</span></a>
+      <a href="cheatsheet.html"><span class="zh">速查與排雷</span><span class="en">Cheat Sheet</span></a>
+      <a href="script.html"><span class="zh">完整講稿</span><span class="en">Spoken Script</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh">繁體中文</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <p class="toc-title"><span class="zh">練習五目錄</span><span class="en">Exercise 5 Contents</span></p>
+      <a href="#why"><span class="zh">三大目標與五步流程</span><span class="en">3 Objectives &amp; 5 Tasks</span></a>
+      <a href="#files"><span class="zh">資料夾檔案結構</span><span class="en">Dataset Archive</span></a>
+      <a href="#lung"><span class="zh">案例 A · 肺癌（主戰場）</span><span class="en">Case A · Lung Cancer</span></a>
+      <a class="toc-sub" href="#weka"><span class="zh">1. Weka 建模與篩選</span><span class="en">1. Weka &amp; J48</span></a>
+      <a class="toc-sub" href="#cm-sec"><span class="zh">2. 讀懂 J48 + 計算器</span><span class="en">2. Read J48 + Calc</span></a>
+      <a class="toc-sub" href="#rules"><span class="zh">3. 3D 圖與關聯規則</span><span class="en">3. 3D, Apriori &amp; HotSpot</span></a>
+      <a class="toc-sub" href="#sr"><span class="zh">4. SRplot 與 RapidMiner</span><span class="en">4. SRplot &amp; RapidMiner</span></a>
+      <a class="toc-sub" href="#orange"><span class="zh">5. Orange XAI 與 CN2</span><span class="en">5. Orange XAI &amp; CN2</span></a>
+      <a href="#kidney"><span class="zh">案例 B · 腎臟病</span><span class="en">Case B · Kidney Disease</span></a>
+      <a href="#gastric"><span class="zh">案例 C · 早期胃癌</span><span class="en">Case C · Early Gastric</span></a>
+      <a href="#checklist"><span class="zh">實操與報告打勾清單</span><span class="en">Progress Checklist</span></a>
+
+      <div class="toc-progress">
+        <div style="display:flex;justify-content:space-between;font-weight:700;color:var(--navy)">
+          <span class="zh">練習五進度</span><span class="en">Ex 5 Progress</span>
+          <span data-progress-text>0 / 12 (0%)</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-progress-fill></div></div>
+        <small class="meta"><span class="zh">勾選狀態會自動保存在瀏覽器</span><span class="en">Saved automatically locally</span></small>
+      </div>
+    </aside>
+
+    <main id="content">
+      <p class="kicker"><span class="zh">結構化資料系列 · 錄影 Part 1–3</span><span class="en">Structured Data Series · Parts 1–3</span></p>
+      <h1 class="zh">先建立分類模型，再用五套工具徹底解釋它</h1>
+      <h1 class="en">Build a Classifier, Then Explain It With Five Tools</h1>
+      <p class="lede zh">
+        <strong>學習策略</strong>：把<strong>案例 A（肺癌）</strong>從頭到尾完整做一遍，熟悉 Weka → SRplot → RapidMiner → Orange 的五步流程；接著在<strong>案例 B（腎臟病）</strong>和<strong>案例 C（早期胃癌）</strong>重複同樣的點擊，但重點放在「比較三種醫學資料為什麼得出截然不同的模型與臨床故事」。
+      </p>
+      <p class="lede en">
+        <strong>Strategy</strong>: Complete <strong>Case A (Lung Cancer)</strong> end-to-end to master the 5-tool workflow (Weka → SRplot → RapidMiner → Orange). Then repeat the clicks on <strong>Case B (Kidney Disease)</strong> and <strong>Case C (Early Gastric Cancer)</strong> to compare how lifestyle surveys, clinical serology, and lesion geometry behave differently.
+      </p>
+
+      <!-- SECTION 1: WHY -->
+      <h2 id="why">
+        <span class="section-badge">01</span>
+        <span class="zh">先懂脈絡：為什麼老師要排這五套工具？</span>
+        <span class="en">Why These Three Objectives &amp; Five Tools</span>
+      </h2>
+      <p class="zh">在 Part 1 開頭前 6 分鐘，教授先在記事本寫下三個目標，分別回應<strong>機器學習工程師</strong>、<strong>臨床醫生</strong>與<strong>資訊科學家</strong>三個角色的問題：</p>
+      <p class="en">In the first minutes of Part 1, the lecturer sets three objectives corresponding to three distinct audiences:</p>
+
+      <div class="grid-3">
+        <article class="card accent-navy">
+          <h3>1. <span class="zh">分類（Classification）</span><span class="en">Classification</span></h3>
+          <p class="zh"><strong>誰關心</strong>：一般 ML 任務。<br><strong>問題</strong>：拿到新病人資料，能預測他有沒有病嗎？<br><strong>工具</strong>：Weka J48 決策樹（又能算準確率，又能畫出來看）。</p>
+          <p class="en"><strong>Question</strong>: Given a new row, can we predict its class?<br><strong>Tool</strong>: Weka J48 decision tree—measurable and visually inspectable.</p>
+        </article>
+        <article class="card accent-teal">
+          <h3>2. <span class="zh">關係（Relations）</span><span class="en">Relations</span></h3>
+          <p class="zh"><strong>誰關心</strong>：臨床醫生。<br><strong>問題</strong>：哪些生活習慣或檢驗指標常跟疾病一起出現？<br><strong>工具</strong>：SRplot 相關熱圖、Weka Apriori 與 HotSpot 關聯規則。</p>
+          <p class="en"><strong>Audience</strong>: Clinicians.<br><strong>Question</strong>: Which attributes co-occur with the disease?<br><strong>Tools</strong>: SRplot heatmap, Apriori &amp; HotSpot rules.</p>
+        </article>
+        <article class="card accent-gold">
+          <h3>3. <span class="zh">重要性（Importance）</span><span class="en">Importance</span></h3>
+          <p class="zh"><strong>誰關心</strong>：資訊科學家（XAI）。<br><strong>問題</strong>：哪些欄位可刪掉減肥？數值「高」還是「低」會推高患病機率？<br><strong>工具</strong>：CFS、卡方排序、RapidMiner、Orange Explain Model 與 CN2。</p>
+          <p class="en"><strong>Audience</strong>: Computer scientists (XAI).<br><strong>Question</strong>: Which columns can be pruned, and do high or low values drive risk?<br><strong>Tools</strong>: CFS, Chi-squared, RapidMiner, Orange Explain &amp; CN2.</p>
+        </article>
+      </div>
+
+      <figure>
+        <img src="assets/figures/ex5/objectives.jpg" alt="Professor's notepad listing 3 objectives and 5 tasks">
+        <figcaption>
+          <span class="zh">老師在 <code>readme.txt</code> 裡列出的三大目標與五步驟清單（每換一個工具他都會切回這張筆記核對進度）。</span>
+          <span class="en">The lecturer's <code>readme.txt</code> checklist of three objectives and five tasks returned to throughout Parts 1–3.</span>
+          <span class="zoom-hint"><span class="zh">點擊放大</span><span class="en">Click to zoom</span></span>
+        </figcaption>
+      </figure>
+
+      <!-- SECTION 2: FILES -->
+      <h2 id="files">
+        <span class="section-badge">02</span>
+        <span class="zh">解壓 UMMoodle 資料夾後，裡面每個檔案是什麼？</span>
+        <span class="en">Inside the UMMoodle Dataset Archive</span>
+      </h2>
+      <p class="zh">解壓 <code>Lecture07_datasets</code> 後會看到三個資料夾，結構高度一致。<strong>千萬不要開啟老師 OneDrive 的舊路徑</strong>，一律指到你自己電腦解壓出來的檔案：</p>
+      <p class="en">Unzipping the course archive reveals three folders with matching structure. Always point tools to your own unzipped copies rather than the lecturer's OneDrive paths:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="zh">資料夾</span><span class="en">Folder</span></th>
+              <th><span class="zh">資料檔（已核對列數與欄數）</span><span class="en">Data Files (Verified Size)</span></th>
+              <th><span class="zh">現成流程檔（直接可開）</span><span class="en">Pre-Built Workflows</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>lung_cancer/</code></td>
+              <td>
+                <code>LungCancer.csv</code> / <code>.arff</code>（800 列 × 43 欄，完整表）<br>
+                <code>LungCancer_cfs.csv</code>（800 列 × 22 欄，CFS 精簡版，給 SRplot / RapidMiner / Orange 用）
+              </td>
+              <td><code>feature_importance.rmp</code><br><code>correlation_analysis.rmp</code><br><code>features_explain.ows</code><br><code>rule_induction.ows</code></td>
+            </tr>
+            <tr>
+              <td><code>kidney_disease/</code></td>
+              <td>
+                <code>KidneyDisease.csv</code>（300 列 × 32 欄，8 類極不平衡）<br>
+                <code>KidneyDisease_rebalaned.csv</code> / <code>_v02.csv</code>（600 列 × 33 欄，6 類各 100 筆）
+              </td>
+              <td><span class="zh">同名 4 個 <code>.rmp</code> 與 <code>.ows</code> 流程檔</span><span class="en">Same 4 <code>.rmp</code> &amp; <code>.ows</code> files</span></td>
+            </tr>
+            <tr>
+              <td><code>early_gastric_cancer/</code></td>
+              <td>
+                <code>EarlyGastricCancer.csv</code>（7,710 列 × 27 欄，標籤 <code>NEC/EC</code>）<br>
+                <code>EarlyGastricCancer_BinaryClass.csv</code>（7,710 列 × 26 欄，標籤 <code>0/1</code>，適合 SRplot）
+              </td>
+              <td><span class="zh">同名 4 個 <code>.rmp</code> 與 <code>.ows</code> 流程檔</span><span class="en">Same 4 <code>.rmp</code> &amp; <code>.ows</code> files</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SECTION 3: CASE A LUNG CANCER -->
+      <h2 id="lung">
+        <span class="section-badge teal">CASE A</span>
+        <span class="zh">案例 A · 肺癌（Lung Cancer）完整 11 步手把手教程</span>
+        <span class="en">Case A · Lung Cancer (Complete 11-Step Walkthrough)</span>
+      </h2>
+      <p class="zh">
+        <strong>先認識資料</strong>：共 800 位受訪者，最後一欄 <code>Class</code> 中 <strong><code>1</code> = 罹患肺癌、<code>0</code> = 無肺癌</strong>。其餘 41 個特徵皆為數值編碼的背景、居住環境（地板、燃料、煙塵）、飲食習慣（米、麵、玉米、花生油、油炸、辛辣、酸味）與吸煙/飲酒史（開始年齡、總年數、每次抽幾支、戒煙年齡、辦公室煙民數、運動量）。
+      </p>
+      <p class="en">
+        <strong>Know the table</strong>: 800 participants. The final column <code>Class</code> encodes <strong><code>1</code> = lung cancer, <code>0</code> = no cancer</strong>. The remaining columns are numeric codes for demographics, housing, diet, smoking history, drinking history, and physical exercise.
+      </p>
+
+      <figure>
+        <img src="assets/figures/ex5/lung-attributes.jpg" alt="Weka Preprocess showing LungCancer relation with 800 instances">
+        <figcaption>
+          <span class="zh">在 Weka Preprocess 開啟 <code>LungCancer.arff</code>（800 筆）。右下角類別直方圖應為紅藍兩根柱子，代表名義型二分類。</span>
+          <span class="en">Weka Preprocess after loading <code>LungCancer.arff</code> (800 instances) with a two-bar nominal class histogram.</span>
+          <span class="zoom-hint"><span class="zh">點擊放大</span><span class="en">Click to zoom</span></span>
+        </figcaption>
+      </figure>
+
+      <!-- SUBSECTION: WEKA -->
+      <h3 id="weka"><span class="zh">階段 1：Weka 前處理與 J48 決策樹（影片 08:40–16:00）</span><span class="en">Stage 1: Weka Preprocess &amp; J48 Decision Tree</span></h3>
+
+      <article class="step">
+        <div class="num">1</div>
+        <div>
+          <h3><span class="zh">打開資料，並把最後一欄 Class 轉成「名義型（Nominal）」</span><span class="en">Load Data &amp; Convert Class to Nominal</span></h3>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">點擊路徑</span><span class="en">Path</span></span>
+            <kbd>Weka GUI Chooser</kbd><span class="arrow">→</span>
+            <kbd>Explorer</kbd><span class="arrow">→</span>
+            <kbd>Preprocess</kbd><span class="arrow">→</span>
+            <kbd>Open file...</kbd><span class="arrow">→</span>
+            <kbd>LungCancer.arff / .csv</kbd>
+          </div>
+          <p class="zh"><strong>為什麼要做下一步？</strong>因為 CSV 裡 <code>0</code> 和 <code>1</code> 會被 Weka 誤當成「可以做加減乘除的連續數字（Numeric）」，不轉換的話後面 <strong>J48 的 Start 按鈕會是灰色的</strong>！</p>
+          <p class="en"><strong>Why?</strong> CSV files do not specify types, so Weka reads 0/1 as Numeric—causing J48's Start button to be greyed out.</p>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">轉換路徑</span><span class="en">Filter</span></span>
+            <kbd>Filter → Choose</kbd><span class="arrow">→</span>
+            <kbd>unsupervised</kbd><span class="arrow">→</span>
+            <kbd>attribute</kbd><span class="arrow">→</span>
+            <kbd>NumericToNominal</kbd><span class="arrow">→</span>
+            <span class="zh">點文字框設 <code>attributeIndices = last</code></span><span class="en">click box, set <code>attributeIndices = last</code></span><span class="arrow">→</span>
+            <kbd>OK</kbd><span class="arrow">→</span>
+            <kbd>Apply</kbd>
+          </div>
+          <p class="zh"><strong>檢查成功標誌</strong>：上方 Relation 名稱多出 <code>NumericToNominal-Rlast</code>，點選最後一欄 <code>Class</code> 時 Type 變成 <code>Nominal</code>，右下角出現紅藍雙色直方圖（仍是 800 instances）。</p>
+          <p class="en"><strong>Verify</strong>: Relation name gains <code>NumericToNominal-Rlast</code>; selecting <code>Class</code> shows Type <code>Nominal</code> with two coloured histogram bars (still 800 instances).</p>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="num">2</div>
+        <div>
+          <h3><span class="zh">移除第 1 欄識別碼 ID（防止模型「背題作弊」）</span><span class="en">Remove Column 1 (ID) to Prevent Cheating</span></h3>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">路徑</span><span class="en">Path</span></span>
+            <kbd>Filter → Choose</kbd><span class="arrow">→</span>
+            <kbd>unsupervised</kbd><span class="arrow">→</span>
+            <kbd>attribute</kbd><span class="arrow">→</span>
+            <kbd>Remove</kbd><span class="arrow">→</span>
+            <span class="zh">設 <code>attributeIndices = 1</code></span><span class="en">set <code>attributeIndices = 1</code></span><span class="arrow">→</span>
+            <kbd>Apply</kbd>
+          </div>
+          <p class="zh">屬性總數從 43 降為 <strong>42</strong>。老師特別強調：第一欄只是流水編號（1, 2, 3...），如果病人資料按發病與否排序，留著 ID 會讓決策樹直接「背編號」而非學醫學特徵，這屬於<strong>資料洩漏（作弊）</strong>！<em>（提示：如果開啟檔案時第 1 欄已經是 Sex 或 Age，就不要刪。）</em></p>
+          <p class="en">Attributes drop from 43 to <strong>42</strong>. As the lecturer warns, leaving an index ID in lets the tree memorize row numbers ("cheating") instead of learning biomedical patterns. <em>(Skip only if column 1 is already Sex/Age.)</em></p>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="num">3</div>
+        <div>
+          <h3><span class="zh">用 J48 建立基準決策樹（10 折交叉驗證）</span><span class="en">Train Baseline J48 Tree (10-Fold CV)</span></h3>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">路徑</span><span class="en">Path</span></span>
+            <kbd>Classify 分頁</kbd><span class="arrow">→</span>
+            <kbd>Choose</kbd><span class="arrow">→</span>
+            <kbd>trees → J48</kbd><span class="arrow">→</span>
+            <span class="zh">參數保持 <code>-C 0.25 -M 2</code></span><span class="en">keep <code>-C 0.25 -M 2</code></span><span class="arrow">→</span>
+            <kbd>Cross-validation (Folds = 10)</kbd><span class="arrow">→</span>
+            <kbd>Start</kbd>
+          </div>
+          <ul>
+            <li><span class="zh"><code>-C 0.25</code>（Confidence factor 剪枝信心因子）：避免決策樹長得太茂密而死背雜訊。</span><span class="en"><code>-C 0.25</code> (pruning confidence factor): prevents excessive overfitting.</span></li>
+            <li><span class="zh"><code>-M 2</code>（每片葉子最少 2 筆樣本）：防止只為了 1 個人就單獨切出一個分支。</span><span class="en"><code>-M 2</code> (min 2 instances per leaf): avoids 1-person singleton leaves.</span></li>
+            <li><span class="zh"><strong>視覺化看樹</strong>：在左下角 Result list 上按右鍵 → <kbd>Visualize tree</kbd>（或 Prefuse tree viewer）。報告只需截最上面 2–3 層，<strong>千萬別把 71 片葉子全擠進 PDF</strong>！</span><span class="en"><strong>View tree</strong>: Right-click the result row → <kbd>Visualize tree</kbd>. Screenshot only the top 2–3 levels for your PDF.</span></li>
+          </ul>
+        </div>
+      </article>
+
+      <figure>
+        <img src="assets/figures/ex5/lung-j48.jpg" alt="Weka J48 output showing 70.5 percent accuracy on 800 instances">
+        <figcaption>
+          <span class="zh">老師示範的 J48 輸出結果（第 1 段約 12 分鐘）：71 片葉子、141 個節點、準確率 70.5%（564 / 800）、Kappa 0.390。</span>
+          <span class="en">Lecturer's baseline J48 output (~12 min in Part 1): 71 leaves, size 141, 70.5% accuracy (564/800), Kappa 0.390.</span>
+          <span class="zoom-hint"><span class="zh">點擊放大</span><span class="en">Click to zoom</span></span>
+        </figcaption>
+      </figure>
+
+      <!-- SUBSECTION: HOW TO READ J48 + INTERACTIVE CALCULATOR -->
+      <h3 id="cm-sec"><span class="zh">階段 2：把 J48 成績單看懂（附互動式混淆矩陣計算器）</span><span class="en">Stage 2: Decoding J48 Output (+ Interactive Calculator)</span></h3>
+      <p class="zh">不要只抄一個 <code>70.5%</code>！老師評分最看重你能不能讀出下面這張表裡的<strong>隱藏訊號</strong>：</p>
+      <p class="en">Do not just paste <code>70.5%</code>. High-scoring reports interpret every key line of the summary:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="zh">Weka 輸出欄位</span><span class="en">Weka Output Line</span></th>
+              <th><span class="zh">示範數值</span><span class="en">Demo Value</span></th>
+              <th><span class="zh">白話翻譯 + 報告怎麼寫</span><span class="en">Plain Meaning &amp; What to Write</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Leaves / Tree size</td>
+              <td class="mono">71 / 141</td>
+              <td><span class="zh">800 筆資料卻長出 71 片葉子，代表這棵樹偏複雜、容易過擬合，後面需要特徵精簡。</span><span class="en">Large tree for 800 rows—suggests noisy features and motivates feature selection.</span></td>
+            </tr>
+            <tr>
+              <td>Correctly / Incorrectly</td>
+              <td class="mono">564 (70.5%) / 236 (29.5%)</td>
+              <td><span class="zh">大約每 10 人猜錯 3 人。比「永遠猜 0（58%）」高出 <strong>+12.5 個百分點</strong>，算有學到東西，但稱不上強力臨床模型。</span><span class="en">~3 in 10 wrong. Beats the 58% majority baseline by +12.5 pp—useful baseline, not clinical-grade.</span></td>
+            </tr>
+            <tr>
+              <td>Kappa statistic</td>
+              <td class="mono">0.390</td>
+              <td><span class="zh">扣除隨機猜對後的一致性僅為<strong>中等（Moderate）</strong>。切記不可誇大成「高精準診斷」。</span><span class="en">Moderate agreement beyond chance—do not oversell 70.5% as strong clinical accuracy.</span></td>
+            </tr>
+            <tr>
+              <td>RAE / RRSE</td>
+              <td class="mono">65.98% / 104.02%</td>
+              <td><span class="zh"><strong>加分亮點！</strong>RRSE 超過 100% 表示「它輸出的機率估計」比直接猜基礎比例還不準——也就是 0/1 硬標籤堪用，但機率值不可靠。</span><span class="en"><strong>Bonus insight!</strong> RRSE &gt; 100% means predicted probabilities are worse than predicting the base rate; only hard labels help.</span></td>
+            </tr>
+            <tr>
+              <td>ROC Area (AUC)</td>
+              <td class="mono">0.682</td>
+              <td><span class="zh">排序能力中下（0.5 是亂猜，1.0 是滿分），與後文 3D 散點圖中兩類嚴重重疊吻合。</span><span class="en">Modest ranking power—consistent with the overlapping clouds seen later in the 3D plot.</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- INTERACTIVE CONFUSION MATRIX CALCULATOR -->
+      <div class="interactive-box" id="cm-calculator">
+        <h3><span class="zh">🧮 互動實驗室：動手算懂混淆矩陣、基線與 Kappa</span><span class="en">🧮 Interactive Lab: Confusion Matrix, Baseline &amp; Kappa</span></h3>
+        <p class="meta"><span class="zh">輸入你自己在 Weka 跑出來的四格數字，或點擊下方預設按鈕體會為什麼「永遠猜 0」準確率也有 58% 但 Kappa 是 0！</span><span class="en">Enter your own 2×2 Weka confusion matrix or click a preset to see why guessing only Class 0 scores 58% yet gets Kappa = 0!</span></p>
+        <div class="preset-row">
+          <button type="button" class="pill-btn active" data-cm-preset="353,111,125,211"><span class="zh">老師示範 J48 (70.5%)</span><span class="en">Demo J48 (70.5%)</span></button>
+          <button type="button" class="pill-btn" data-cm-preset="464,0,336,0"><span class="zh">笨模型：永遠猜 0 (58.0%)</span><span class="en">Dummy: Always 0 (58.0%)</span></button>
+          <button type="button" class="pill-btn" data-cm-preset="380,84,60,276"><span class="zh">較強醫療模型示範 (82.0%)</span><span class="en">Stronger Screening (82.0%)</span></button>
+        </div>
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label for="cm-tn"><span class="zh">TN：真 0 → 猜 0（健康判對）</span><span class="en">TN (Actual 0 → Pred 0)</span></label>
+            <input id="cm-tn" type="number" min="0" value="353">
+          </div>
+          <div class="calc-field">
+            <label for="cm-fp"><span class="zh">FP：真 0 → 猜 1（虛驚一場）</span><span class="en">FP (Actual 0 → Pred 1)</span></label>
+            <input id="cm-fp" type="number" min="0" value="111">
+          </div>
+          <div class="calc-field">
+            <label for="cm-fn"><span class="zh">FN：真 1 → 猜 0（⚠️ 漏診！）</span><span class="en">FN (Actual 1 → Pred 0 ⚠️)</span></label>
+            <input id="cm-fn" type="number" min="0" value="125">
+          </div>
+          <div class="calc-field">
+            <label for="cm-tp"><span class="zh">TP：真 1 → 猜 1（抓出癌症）</span><span class="en">TP (Actual 1 → Pred 1)</span></label>
+            <input id="cm-tp" type="number" min="0" value="211">
+          </div>
+        </div>
+        <div class="stats-grid" style="margin:12px 0 8px">
+          <div class="stat-box"><div class="stat-val" id="cm-acc">70.5%</div><div class="stat-lbl"><span class="zh">模型準確率 (Accuracy)</span><span class="en">Accuracy</span></div></div>
+          <div class="stat-box"><div class="stat-val" id="cm-maj">58.0%</div><div class="stat-lbl"><span class="zh">多數類基線 (Baseline)</span><span class="en">Majority Baseline</span></div></div>
+          <div class="stat-box"><div class="stat-val" id="cm-kappa">0.390</div><div class="stat-lbl">Cohen's Kappa</div></div>
+          <div class="stat-box"><div class="stat-val" id="cm-rec1" style="color:var(--red)">62.8%</div><div class="stat-lbl"><span class="zh">患病類召回率 (Class 1 Recall)</span><span class="en">Class 1 Recall</span></div></div>
+        </div>
+        <p class="meta" style="margin:4px 0">Class 1 Precision: <strong id="cm-prec1">65.5%</strong> · Class 1 F1: <strong id="cm-f1">0.641</strong></p>
+        <div class="note good" style="margin:10px 0 0"><p id="cm-summary"></p></div>
+      </div>
+
+      <article class="step">
+        <div class="num">4</div>
+        <div>
+          <h3><span class="zh">篩選重要屬性（CFS、Correlation、Chi-Squared）並跑第二棵樹</span><span class="en">Attribute Selection (CFS &amp; Chi-Squared) + Second Tree</span></h3>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">評估路徑</span><span class="en">Evaluate</span></span>
+            <kbd>Select attributes 分頁</kbd><span class="arrow">→</span>
+            <kbd>Attribute Evaluator: Choose</kbd><span class="arrow">→</span>
+            <span class="zh">依序測試以下三種</span><span class="en">run the 3 evaluators below</span><span class="arrow">→</span>
+            <kbd>Use full training set</kbd><span class="arrow">→</span>
+            <kbd>Start</kbd>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Evaluator</th><th>Search</th><th><span class="zh">它在回答什麼問題？</span><span class="en">What It Answers</span></th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>CfsSubsetEval</code></td>
+                  <td><code>BestFirst</code></td>
+                  <td><span class="zh">從 42 欄自動選出最精簡、彼此不冗餘的 <strong>20 欄子集</strong>——這正是 <code>LungCancer_cfs.csv</code> 的由來！</span><span class="en">Picks a compact ~20-feature subset correlated with class but not with each other—the origin of <code>LungCancer_cfs.csv</code>.</span></td>
+                </tr>
+                <tr>
+                  <td><code>CorrelationAttributeEval</code></td>
+                  <td><code>Ranker</code></td>
+                  <td><span class="zh">每欄對類別的線性相關分數排名（示範前 5 名：<code>SmokeEachTime</code>、<code>TotalSmoked(Year)</code>、<code>Smoking</code>、<code>SmokedAge</code>、<code>PhysicalExercise</code>）。</span><span class="en">Ranks every column by correlation with Class (top 5: smoking vars + physical exercise).</span></td>
+                </tr>
+                <tr>
+                  <td><code>ChiSquaredAttributeEval</code></td>
+                  <td><code>Ranker</code></td>
+                  <td><span class="zh">逐欄計算卡方統計量排序（前列同樣是吸煙組、花生油、麵、酸味食物、戒煙年齡、辦公室煙民數、教育、米）。</span><span class="en">Ranks every column by chi-squared score (smoking block, peanut oil, noodles, sour food, quit age, office smokers).</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="zh"><strong>實操精簡特徵再建第二棵樹</strong>：回到 <kbd>Preprocess</kbd> → <kbd>Filter</kbd> → <code>supervised → attribute → AttributeSelection</code>（預設就是 CfsSubsetEval + BestFirst）→ <kbd>Apply</kbd>，屬性立刻從 42 欄砍半成 21 欄（20 特徵 + Class）。再切去 <kbd>Classify</kbd> 跑一次 J48：準確率從 70.5% 微升約 1% 至 ~71.5%，樹葉從 71 片縮成 <strong>59 片</strong>，更精簡易讀！</p>
+          <p class="en"><strong>Prune &amp; re-run J48</strong>: On <kbd>Preprocess</kbd>, apply <code>supervised → attribute → AttributeSelection</code> (defaults to CfsSubsetEval + BestFirst). Attributes drop from 42 to 21. Re-running J48 improves accuracy ~1% while shrinking leaves from 71 to <strong>59</strong>.</p>
+          <div class="note watch">
+            <p><strong class="tag zh">⚠️ 報告提醒</strong><strong class="tag en">⚠️ Reporting Rule</strong>
+            <span class="zh">之後 Orange 讀的是精簡版 <code>LungCancer_cfs.csv</code>，所以要拿「第二棵精簡樹」跟 Orange 對比，並在報告裡寫明每個準確率是用「完整 42 欄」還是「CFS 20 欄」跑出來的！</span>
+            <span class="en">Orange uses <code>LungCancer_cfs.csv</code>, so compare Orange against this second CFS tree—and always state which table each accuracy came from!</span></p>
+          </div>
+        </div>
+      </article>
+
+      <!-- SUBSECTION: 3D & RULES -->
+      <h3 id="rules"><span class="zh">階段 3：視覺化 3D 散點圖，再做 Apriori 與 HotSpot 關聯規則（影片 16:00–43:00）</span><span class="en">Stage 3: 3D Scatter, Discretize, Apriori &amp; HotSpot</span></h3>
+
+      <article class="step">
+        <div class="num">5</div>
+        <div>
+          <h3><span class="zh">看懂 3D 散點圖：為什麼準確率大概就在 70% 上下？</span><span class="en">Visualize 3D: Seeing Why Accuracy Sits Near 70%</span></h3>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">路徑</span><span class="en">Path</span></span>
+            <kbd>Visualize 3D</kbd><span class="arrow">→</span>
+            <span class="zh">X: <code>TotalSmoked(Year)</code> · Y: <code>Age</code> · Z: <code>SmokeEachTime</code> · Colour: <code>Class</code></span>
+            <span class="en">X: <code>TotalSmoked(Year)</code> · Y: <code>Age</code> · Z: <code>SmokeEachTime</code> · Colour: <code>Class</code></span>
+          </div>
+          <p class="zh">（在 3D 圖之前老師也略看過 <strong>Parallel Coordinate Plot 平行座標圖</strong>，可觀察低運動量、高齡戒酒與肺癌類別 1 的連線。）在 3D 圖裡把樣本調為 100%，拖曳旋轉可見：紅點（肺癌）確實偏向高吸煙年數、高年齡與高抽煙頻率的右上角，但<strong>紅藍兩群並未乾淨分離</strong>——這張圖直接用視覺解釋了為什麼決策樹準確率落在 70% 屬合理上限。</p>
+          <p class="en">Red dots (cancer) cluster toward higher years smoked, older age, and higher smoking frequency, yet still overlap substantially with blue dots—visually explaining why ~70% accuracy is realistic.</p>
+        </div>
+      </article>
+
+      <figure>
+        <img src="assets/figures/ex5/lung-3d.jpg" alt="Weka 3D scatter plot of TotalSmoked, Age, SmokeEachTime coloured by Class">
+        <figcaption>
+          <span class="zh">Weka Visualize 3D（第 1 段約 20 分鐘）：紅藍兩類沿吸煙軸線僅部分分開，並未形成兩團乾淨的雲。</span>
+          <span class="en">Weka Visualize 3D (~20 min): partial separation along smoking axes confirms why accuracy plateaus near 70%.</span>
+          <span class="zoom-hint"><span class="zh">點擊放大</span><span class="en">Click to zoom</span></span>
+        </figcaption>
+      </figure>
+
+      <article class="step">
+        <div class="num">6</div>
+        <div>
+          <h3><span class="zh">先離散化（Discretize 5 箱），再跑 Apriori 類別關聯規則</span><span class="en">Discretize (5 Bins), Then Run Apriori (CAR)</span></h3>
+          <div class="note intuition">
+            <p><strong class="tag zh">💡 為什麼不能直接按 Apriori？</strong><strong class="tag en">💡 Why Discretize First?</strong>
+            <span class="zh">關聯規則是靠「數標籤同時出現幾次」運作的，無法處理 32 種不同年齡數字。如果在 <kbd>Preprocess</kbd> 先做 <strong>Discretize（bins = 5）</strong>，系統會自動把每個連續欄位切成 5 檔（極低～極高），同時把全部欄位轉成 Nominal，一舉兩得！</span>
+            <span class="en">Apriori counts co-occurring nominal labels and fails on raw numeric columns. Applying <strong>Discretize (bins = 5)</strong> turns numbers into 5 readable bands (very low → very high) AND makes them nominal automatically!</span></p>
+          </div>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">離散化</span><span class="en">Step A</span></span>
+            <kbd>Preprocess</kbd><span class="arrow">→</span>
+            <kbd>Filter → unsupervised → attribute → Discretize</kbd><span class="arrow">→</span>
+            <span class="zh">設 <code>bins = 5</code>、<code>attributeIndices = first-last</code></span><span class="en">set <code>bins = 5</code>, <code>first-last</code></span><span class="arrow">→</span>
+            <kbd>Apply</kbd>
+          </div>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">跑 Apriori</span><span class="en">Step B</span></span>
+            <kbd>Associate 分頁</kbd><span class="arrow">→</span>
+            <kbd>Choose → Apriori</kbd><span class="arrow">→</span>
+            <span class="zh">點開參數設 <code>car = True</code>、<code>minMetric = 0.5</code>、<code>numRules = 20</code></span>
+            <span class="en">set <code>car = True</code>, <code>minMetric = 0.5</code>, <code>numRules = 20</code></span><span class="arrow">→</span>
+            <kbd>Start</kbd>
+          </div>
+          <p class="zh"><strong>參數解說</strong>：<code>car = True</code>（Class Association Rules）保證規則箭頭右邊只出現 <code>Class</code>，不會出現一堆「吃麵 → 吃米」這種無關規則；把 <code>minMetric</code>（最小信心度）從 0.9 降到 0.5 才會印出規則。</p>
+          <p class="en"><code>car = True</code> restricts rule consequents to the <code>Class</code> column; lowering <code>minMetric</code> from 0.9 to 0.5 allows rules to appear.</p>
+        </div>
+      </article>
+
+      <div class="code-wrap">
+        <pre><code># 示範裡最典型的 Apriori 規則（最小支持度 0.5 = 400 / 800 人）：
+Noodle(Kg/Month) = (-inf-0.186667]  (最低區間)
+  AND SmokerNumber(InOffice) = lowest bin
+  AND GiveUpDrinking(Age) = lowest bin
+    ==&gt; Class = 0    (support = 414, confidence ≈ 0.58, lift ≈ 1.01)</code></pre>
+      </div>
+
+      <figure>
+        <img src="assets/figures/ex5/lung-apriori.jpg" alt="Weka Apriori best rules showing Class 0 at 0.58 confidence">
+        <figcaption>
+          <span class="zh">Apriori 輸出：最小支持度 0.5（400 筆），幾乎所有規則都只推出多數類 <code>Class = 0</code>，信心度停在 0.55–0.60。</span>
+          <span class="en">Apriori output at min support 0.5 (400 rows): rules overwhelmingly predict majority Class 0 with ~0.58 confidence.</span>
+          <span class="zoom-hint"><span class="zh">點擊放大</span><span class="en">Click to zoom</span></span>
+        </figcaption>
+      </figure>
+
+      <div class="note danger">
+        <p><strong class="tag zh">🚫 絕對不要過度解讀 Apriori！</strong><strong class="tag en">🚫 Do Not Over-Claim This Rule!</strong>
+        <span class="zh">這張表裡本來就有 58% 是 <code>Class = 0</code>。一條信心度 <strong>0.58</strong>、<strong>Lift ≈ 1.01</strong> 的規則，幾乎等於「隨機抓人都會有 58% 沒癌症」。它只說明「這幾個低值組合很常見」，<strong>絕不能寫成「這三個條件能預防癌症」</strong>。寫出這段批判，是區分普通報告與高分報告的分水嶺！</span>
+        <span class="en">Class 0 is already 58% of the dataset! A rule with confidence 0.58 and lift ≈ 1.01 barely beats random chance—it means "this combination is common", NOT "this detects/prevents cancer". Write that critique explicitly!</span></p>
+      </div>
+
+      <article class="step">
+        <div class="num">7</div>
+        <div>
+          <h3><span class="zh">改用 HotSpot 找出真正「拉高患病比例」的局部高風險區段</span><span class="en">Switch to HotSpot to Find Enriched Subgroups</span></h3>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">路徑</span><span class="en">Path</span></span>
+            <kbd>Associate 分頁</kbd><span class="arrow">→</span>
+            <kbd>Choose → HotSpot</kbd><span class="arrow">→</span>
+            <span class="zh">確認 <code>-c last</code>、指定目標類別、<code>support ≈ 0.33</code>、<code>maxRuleLength = 3</code></span>
+            <span class="en">confirm <code>-c last</code>, target value, <code>support ≈ 0.33</code>, <code>maxRuleLength = 3</code></span><span class="arrow">→</span>
+            <kbd>Start</kbd>
+          </div>
+          <p class="zh"><strong>為什麼需要 HotSpot？</strong>Apriori 連產 100 條都找不到 <code>Class = 1</code>（老師在影片 34–37 分鐘甚至貼到記事本用 Ctrl+F 搜尋驗證過！）。HotSpot 專門以「提高某目標類別比例」為目的長出規則樹，報告裡把一條 HotSpot 分枝放在 Apriori 旁邊對比，能完美展示為何要換演算法。</p>
+          <p class="en">Because Apriori struggled to emit any Class 1 rules even at 100 rules, HotSpot explicitly searches for subgroups that enrich the target class. Put one HotSpot branch next to an Apriori rule in your report.</p>
+        </div>
+      </article>
+
+      <!-- SUBSECTION: SRPLOT & RAPIDMINER -->
+      <h3 id="sr"><span class="zh">階段 4：SRplot 線上相關熱圖 + RapidMiner 特徵權重（影片 44:00–77:00）</span><span class="en">Stage 4: SRplot Correlation Heatmap &amp; RapidMiner Weights</span></h3>
+
+      <article class="step teal">
+        <div class="num">8</div>
+        <div>
+          <h3><span class="zh">在瀏覽器用 SRplot 畫出帶顯著星號的相關係數熱圖</span><span class="en">Generate a Correlation Heatmap in SRplot</span></h3>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">步驟</span><span class="en">Steps</span></span>
+            <kbd><a href="https://www.bioinformatics.com.cn/plot_basic_corrplot_corrlation_plot_082_en" target="_blank" rel="noopener">開啟 SRplot Correlation Plot</a></kbd><span class="arrow">→</span>
+            <span class="zh">從 Excel 複製 <code>LungCancer_cfs.csv</code> 數值欄（含表頭，去掉 ID）貼進 Required 框</span>
+            <span class="en">copy numeric columns of <code>LungCancer_cfs.csv</code> (drop ID) from Excel &amp; paste</span><span class="arrow">→</span>
+            <kbd>Pearson</kbd><span class="arrow">→</span>
+            <kbd>Method: circle</kbd><span class="arrow">→</span>
+            <kbd>Shape: full</kbd><span class="arrow">→</span>
+            <kbd>勾選 p-value (0.05 / 0.01 / 0.001)</kbd><span class="arrow">→</span>
+            <kbd>Submit &amp; 下載 PNG</kbd>
+          </div>
+          <p class="zh"><strong>⚠️ 防報錯秘訣</strong>：下圖左側 SRplot 說明框寫得很清楚——欄位名稱裡不要出現 <code># &lt; &gt; % ( )</code> 等特殊字元，也不要貼入文字欄位；如果貼原檔報錯，先在 Excel 把括號如 <code>(Kg/Month)</code> 簡化掉就能一秒成功！</p>
+          <p class="en"><strong>⚠️ Avoid errors</strong>: As SRplot's "Read before use" notes, special characters like <code># &lt; &gt; % ( )</code> or text columns can break plotting—clean column headers in Excel if needed.</p>
+        </div>
+      </article>
+
+      <div class="grid">
+        <figure style="margin:0">
+          <img src="assets/figures/ex5/srplot-settings.jpg" alt="SRplot interface showing form settings and Read before use warning">
+          <figcaption>
+            <span class="zh">SRplot 參數表單與注意事項（Pearson、circle、full matrix、PNG 300 dpi 下載）。</span>
+            <span class="en">SRplot form settings (Pearson, circle, full matrix, 300 dpi PNG export).</span>
+            <span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span>
+          </figcaption>
+        </figure>
+        <figure style="margin:0">
+          <img src="assets/figures/ex5/lung-corr.jpg" alt="Lung cancer correlation heatmap showing strong smoking block">
+          <figcaption>
+            <span class="zh">肺癌 CFS 相關熱圖：深色大圓集中在吸煙三欄之間（r ≈ 0.7–0.9），而 Class 那一列顏色淡得多。</span>
+            <span class="en">Lung CFS heatmap: dark clusters among smoking vars (r ≈ 0.7–0.9), while the Class row is much paler.</span>
+            <span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="note clinical">
+        <p><strong class="tag zh">🧠 如何讀懂這張熱圖？（共線性洞見）</strong><strong class="tag en">🧠 Reading Collinearity in the Heatmap</strong>
+        <span class="zh"><code>SmokedAge</code>、<code>TotalSmoked(Year)</code> 與 <code>SmokeEachTime</code> 彼此高度正相關（深色大圓，0.7–0.9），代表它們其實是「同一個吸煙習慣的三種量法」；而每個單一欄位跟 <code>Class</code> 的線性相關都不算很強。這解開了「為何卡方排名前幾名全是吸煙欄位，但分類器準確率仍只有 70%」的謎團！</span>
+        <span class="en"><code>SmokedAge</code>, <code>TotalSmoked(Year)</code>, and <code>SmokeEachTime</code> correlate strongly with each other (0.7–0.9)—three copies of one habit—while individual correlations with <code>Class</code> are modest. This explains why smoking dominates chi-squared yet accuracy stays around 70%.</span></p>
+      </div>
+
+      <article class="step teal">
+        <div class="num">9</div>
+        <div>
+          <h3><span class="zh">RapidMiner Studio 10.2：卡方權重長條圖與本地相關矩陣</span><span class="en">RapidMiner: Chi-Squared Weights &amp; Correlation Matrix</span></h3>
+          <p class="zh">資料夾裡已經附好兩個流程檔，打開後只要把最左邊的資料來源改成你電腦的 <code>LungCancer_cfs.csv</code> 即可（若用 <kbd>Read CSV</kbd>，請注意不要把 <code>Class</code> 匯成 <code>id</code>）：</p>
+          <p class="en">Two saved processes are provided—just swap the professor's local repository <code>Retrieve</code> with <strong>Read CSV</strong> pointing to your <code>LungCancer_cfs.csv</code>:</p>
+          <ol>
+            <li><span class="zh"><strong><code>feature_importance.rmp</code></strong>：<code>Read CSV</code> → <strong><code>Set Role</code></strong>（<code>attribute name = Class</code>、<code>target role = label</code>）→ <strong><code>Weight by Chi Squared Statistic</code></strong>（可額外試 <code>Weight by Correlation</code>）。執行後切到 <kbd>Visualizations</kbd> 選水平長條圖！</span><span class="en"><strong><code>feature_importance.rmp</code></strong>: <code>Read CSV</code> → <strong><code>Set Role</code></strong> (<code>Class → label</code>) → <strong><code>Weight by Chi Squared Statistic</code></strong> (or <code>Weight by Correlation</code>). View as horizontal bar chart.</span></li>
+            <li><span class="zh"><strong><code>correlation_analysis.rmp</code></strong>：<code>Read CSV</code> → <strong><code>Correlation Matrix</code></strong> → <strong><code>Select by Weights</code></strong>（本地算出與 SRplot 相同的兩兩相關表）。</span><span class="en"><strong><code>correlation_analysis.rmp</code></strong>: <code>Read CSV</code> → <strong><code>Correlation Matrix</code></strong> → <strong><code>Select by Weights</code></strong>.</span></li>
+          </ol>
+        </div>
+      </article>
+
+      <figure>
+        <img src="assets/figures/ex5/lung-rapid.jpg" alt="RapidMiner Weight by Chi Squared Statistic horizontal bar chart for lung cancer">
+        <figcaption>
+          <span class="zh">RapidMiner 卡方權重長條圖：前三名依舊是 <code>SmokeEachTime</code>、<code>TotalSmoked(Year)</code>、<code>SmokedAge</code>，後面依序為花生油、運動、油炸、教育、酸味食物與戒煙年齡。</span>
+          <span class="en">RapidMiner chi-squared weights on <code>LungCancer_cfs</code>: smoking frequency, years smoked, and starting age lead.</span>
+          <span class="zoom-hint"><span class="zh">點擊放大</span><span class="en">Click to zoom</span></span>
+        </figcaption>
+      </figure>
+
+      <!-- SUBSECTION: ORANGE -->
+      <h3 id="orange"><span class="zh">階段 5：Orange 可解釋 AI（Explain Model）與 CN2 規則歸納（影片 78:00–結尾）</span><span class="en">Stage 5: Orange Explain Model (XAI) &amp; CN2 Rules</span></h3>
+
+      <article class="step gold">
+        <div class="num">10</div>
+        <div>
+          <h3><span class="zh"><code>features_explain.ows</code>：看清「高值」還是「低值」推向肺癌</span><span class="en"><code>features_explain.ows</code>: Feature Direction via Explain Model</span></h3>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">必做檢查</span><span class="en">Critical Setup</span></span>
+            <kbd>開啟 features_explain.ows</kbd><span class="arrow">→</span>
+            <kbd>雙擊 File 元件</kbd><span class="arrow">→</span>
+            <kbd>選 LungCancer_cfs.csv</kbd><span class="arrow">→</span>
+            <span class="zh">把 <code>ID</code> 設 <code>skip</code>、把 <code>Class</code> 雙擊改為 <strong><code>target</code></strong></span>
+            <span class="en">set <code>ID</code> to <code>skip</code> &amp; <code>Class</code> to <strong><code>target</code></strong></span><span class="arrow">→</span>
+            <kbd>Apply</kbd>
+          </div>
+          <ul>
+            <li><span class="zh"><strong>Test and Score（5 折）</strong>：Naive Bayes、Logistic Regression、Neural Network、Random Forest 準確率都在 <strong>~0.75</strong> 上下。注意這比 Weka 的 70.5% 高是因為換了 CFS 精簡表、5 折與不同演算法。</span><span class="en"><strong>Test and Score (5-fold)</strong>: NB, LR, NN, RF reach ~0.75 CA (different table, fold count, and algorithms than Weka's 70.5%).</span></li>
+            <li><span class="zh"><strong>Tree Viewer</strong>：整棵樹有 239 節點 / 120 葉子，務必把 <code>Max depth</code> 調成 <strong>5</strong> 再截圖，Target class 選 <code>1</code>。節點內的百分比是「該節點裡的類別組成比例」，不是準確率！</span><span class="en"><strong>Tree Viewer</strong>: 239 nodes / 120 leaves—limit display depth to <strong>5</strong> before taking screenshots. Node percentages are class composition, not accuracy.</span></li>
+            <li><span class="zh"><strong>Explain Model（核心亮點！）</strong>：雙擊開啟，設定 Target class = <strong><code>1</code></strong>（肺癌）、顯示前 10 個特徵、<strong>勾選顯示圖例（Show legend）</strong>。</span><span class="en"><strong>Explain Model</strong>: Set Target class = <strong><code>1</code></strong>, Top features = 10, and show the colour legend.</span></li>
+          </ul>
+          <div class="note intuition">
+            <p><strong class="tag zh">💡 三秒看懂 Explain Model 蜂群圖</strong><strong class="tag en">💡 How to Read the Beeswarm Plot</strong>
+            <span class="zh">每個點代表一位受訪者。<strong>橫軸在 0 右邊（正值）</strong>= 把預測推向「有肺癌 (1)」；<strong>在 0 左邊（負值）</strong>= 推向「無肺癌 (0)」。<strong>點的顏色</strong>代表該特徵的數值高低（看右側圖例：紅/粉=高值、藍=低值）。例如 <code>SmokeEachTime</code> 紅點集中在右側，代表「抽越多越推向肺癌」；而 <code>PhysicalExercise</code> 紅點若在左側，代表「運動越多越降低肺癌預測」！下筆前一定要核對圖例顏色！</span>
+            <span class="en">Each dot is one person. <strong>Right of 0</strong> pushes the prediction toward cancer (1); <strong>left of 0</strong> pushes away. <strong>Colour</strong> encodes feature value (check the legend!). High smoking dots on the right = higher risk; high exercise dots on the left = protective effect.</span></p>
+          </div>
+        </div>
+      </article>
+
+      <figure>
+        <img src="assets/figures/ex5/lung-explain.jpg" alt="Orange Explain Model beeswarm plot for target class 1">
+        <figcaption>
+          <span class="zh">Orange Explain Model（Target Class = 1）：一眼看出前十大影響特徵及其數值高低的推動方向。</span>
+          <span class="en">Orange Explain Model (Target Class = 1): top 10 features with directional impact on model output.</span>
+          <span class="zoom-hint"><span class="zh">點擊放大</span><span class="en">Click to zoom</span></span>
+        </figcaption>
+      </figure>
+
+      <article class="step gold">
+        <div class="num">11</div>
+        <div>
+          <h3><span class="zh"><code>rule_induction.ows</code>：CN2 IF–THEN 規則歸納 vs 決策樹</span><span class="en"><code>rule_induction.ows</code>: CN2 Rule Induction vs Tree</span></h3>
+          <div class="click-path">
+            <span class="cp-label"><span class="zh">路徑</span><span class="en">Path</span></span>
+            <kbd>開啟 rule_induction.ows</kbd><span class="arrow">→</span>
+            <kbd>File 指到 LungCancer_cfs.csv（Class = target）</kbd><span class="arrow">→</span>
+            <kbd>Test and Score 設 10 折</kbd><span class="arrow">→</span>
+            <kbd>打開 CN2 Rule Viewer 看規則</kbd>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Model</th><th>AUC</th><th>CA (Acc)</th><th>F1</th><th>Precision</th><th>Recall</th><th>MCC</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Tree</strong></td><td class="mono"><strong>0.603</strong></td><td class="mono">0.698</td><td class="mono">0.696</td><td class="mono">0.696</td><td class="mono">0.698</td><td class="mono">0.381</td></tr>
+                <tr><td><strong>CN2 Rule Induction</strong></td><td class="mono" style="color:var(--red)"><strong>0.502</strong></td><td class="mono">0.693</td><td class="mono">0.693</td><td class="mono">0.693</td><td class="mono">0.693</td><td class="mono">0.378</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="zh"><strong>必寫的一句深度解讀</strong>：兩者分類準確率（CA）都在 ~69.5%，看起來差不多，但 CN2 的 <strong>AUC 只有 0.502（接近丟銅板！）</strong>，代表 CN2 雖然能給出人類易讀的 <code>IF ... THEN ...</code> 規則，但排序機率的能力遠不如決策樹（0.603）。在 CN2 Rule Viewer 裡，像 <code>12 : 88</code> 代表這條規則涵蓋了 12 筆類別 0 與 88 筆類別 1（是筆數，不是準確率），報告挑 2 條指向 1、2 條指向 0 的規則即可。</p>
+          <p class="en"><strong>Key insight</strong>: Both achieve ~69.5% CA, yet CN2's <strong>AUC is only 0.502 (near random ranking)</strong> vs Tree's 0.603. In CN2 Rule Viewer, distributions like <code>12 : 88</code> are covered instance counts per class—quote two Class-1 rules and two Class-0 rules.</p>
+        </div>
+      </article>
+
+      <figure>
+        <img src="assets/figures/ex5/lung-cn2.jpg" alt="Orange Test and Score comparing Tree vs CN2 Rule Induction">
+        <figcaption>
+          <span class="zh">Orange 10 折交叉驗證對比（Part 1 結尾）：Tree 與 CN2 的 CA 相近，但 AUC 差距明顯。</span>
+          <span class="en">Orange 10-fold Test &amp; Score (end of Part 1): similar CA (~0.70), noticeably higher AUC for Tree.</span>
+          <span class="zoom-hint"><span class="zh">點擊放大</span><span class="en">Click to zoom</span></span>
+        </figcaption>
+      </figure>
+
+      <!-- SECTION 4: CASE B KIDNEY DISEASE -->
+      <h2 id="kidney">
+        <span class="section-badge purple">CASE B</span>
+        <span class="zh">案例 B · 腎臟病（Kidney Disease）：當特徵變成臨床化驗面板</span>
+        <span class="en">Case B · Kidney Disease (Clinical Serology Lab Panel)</span>
+      </h2>
+      <p class="zh">
+        <strong>錄影 Part 2（有效示範 59:52；之後的 1 小時為靜止結束畫面，不用看）</strong>。點擊順序與肺癌完全相同，但醫學性質徹底翻轉！
+      </p>
+      <p class="en">
+        <strong>Recording Part 2 (59:52 actual demo; the remaining hour is an idle end screen)</strong>. Same 5 tools, completely different medical story!
+      </p>
+
+      <div class="note watch">
+        <p><strong class="tag zh">⚠️ 關鍵陷阱：原始表 vs 再平衡表（300 筆 vs 600 筆）</strong><strong class="tag en">⚠️ Watch Out: Raw (300) vs Rebalanced (600)</strong>
+        <span class="zh">
+          打開資料夾你會看到兩套 CSV：<br>
+          • <code>KidneyDisease.csv</code>（300 筆，8 類）：嚴重不平衡！<code>mem_neph</code> 佔 178 筆（59.3%），而 <code>atp_mem_neph</code> 與 <code>FSGS_IgA_neph</code> 各只有 1 筆！<br>
+          • <code>KidneyDisease_rebalaned.csv</code> / <code>_v02.csv</code>（600 筆，6 類）：透過 SMOTE/再平衡讓 6 種腎病<strong>各剛好 100 筆</strong>（多數類基線 = 16.7%）。<br>
+          <strong>必查避雷</strong>：再平衡檔裡同時有 <code>Disease_ID</code>（數字 0–5）和 <code>Disease_type</code>（文字類名）！訓練模型時<strong>絕對要把 <code>Disease_ID</code> 刪掉（或設 skip）</strong>，否則模型看一眼 <code>Disease_ID</code> 就拿到 100% 作弊分！
+        </span>
+        <span class="en">
+          • <code>KidneyDisease.csv</code> (300 rows, 8 classes) is severely imbalanced (178 <code>mem_neph</code> vs 1-row rare classes).<br>
+          • <code>KidneyDisease_rebalaned.csv</code> (600 rows, 6 classes × 100 each) is balanced (baseline = 16.7%).<br>
+          <strong>Critical pitfall</strong>: The rebalanced CSV contains BOTH numeric <code>Disease_ID</code> and string <code>Disease_type</code>—always drop/skip <code>Disease_ID</code> when predicting <code>Disease_type</code> to avoid 100% leakage!
+        </span></p>
+      </div>
+
+      <ul>
+        <li><span class="zh"><strong>Weka 決策樹（J48）與卡方排序</strong>：根節點第一刀就切在 <strong><code>Anti-PLA2R</code></strong>（膜性腎病的黃金特異性抗體！），後續分裂依序為補體 <code>C4</code>、<code>C3</code>、尿蛋白（<code>urine protein</code>）、抗核抗體與 <code>eGFR</code>；性別（Gender）卡方分數為 0 墊底。報告引用前五名指標即可。</span><span class="en"><strong>Weka J48 &amp; Chi-Squared</strong>: Root split is <strong><code>Anti-PLA2R</code></strong> (gold-standard biomarker for membranous nephropathy!), followed by complements <code>C4</code>, <code>C3</code>, urine protein, RBCs, creatinine, albumin, and eGFR. Gender scores 0.</span></li>
+        <li><span class="zh"><strong>RapidMiner</strong>：使用 <code>correlation_analysis.rmp</code>（<code>Retrieve → Correlation Matrix → Select by Weights</code>）與 <code>feature_importance.rmp</code>（<code>Set Role → Weight by Chi Squared</code>）。</span><span class="en"><strong>RapidMiner</strong>: Run <code>correlation_analysis.rmp</code> and <code>feature_importance.rmp</code> (ensure <code>Set Role</code> maps the disease column to <code>label</code>).</span></li>
+        <li><span class="zh"><strong>Orange 10 折表現大躍進</strong>：在再平衡 600 筆 6 類資料上，Tree 達到 <strong>AUC 0.924、CA 85.7%、MCC 0.828</strong>；CN2 更是衝到 <strong>AUC 0.948、CA 83.5%</strong>！</span><span class="en"><strong>Orange 10-Fold Leap</strong>: On the 600-row 6-class panel, Tree reaches <strong>AUC 0.924 / CA 85.7%</strong> and CN2 achieves <strong>AUC 0.948 / CA 83.5%</strong>!</span></li>
+      </ul>
+
+      <div class="grid">
+        <figure style="margin:0">
+          <img src="assets/figures/ex5/kidney-tree.jpg" alt="Kidney J48 decision tree with Anti-PLA2R at root">
+          <figcaption>
+            <span class="zh">腎臟病 J48（Part 2 約 11 分鐘）：根節點為 <code>Anti-PLA2R</code>，緊接著是 C4、C3、尿蛋白與 eGFR。</span>
+            <span class="en">Kidney J48 (~11 min): root split on <code>Anti-PLA2R</code>, then C4, C3, urine protein, and eGFR.</span>
+            <span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span>
+          </figcaption>
+        </figure>
+        <figure style="margin:0">
+          <img src="assets/figures/ex5/kidney-rapid.jpg" alt="RapidMiner kidney correlation process">
+          <figcaption>
+            <span class="zh">RapidMiner 腎臟病流程（<code>Retrieve → Correlation Matrix → Select by Weights</code>）。</span>
+            <span class="en">RapidMiner kidney correlation workflow (<code>Retrieve → Correlation Matrix → Select by Weights</code>).</span>
+            <span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <figure>
+        <img src="assets/figures/ex5/kidney-orange-cv.jpg" alt="Orange Test and Score for Kidney Disease showing Tree AUC 0.924 and CN2 AUC 0.948">
+        <figcaption>
+          <span class="zh">Orange 腎臟病 10 折交叉驗證（Part 2 第 53:15）：Tree AUC 0.924（CA 85.7%），CN2 AUC 高達 0.948（CA 83.5%）——遠遠超越肺癌問卷的 0.50–0.60！</span>
+          <span class="en">Orange Kidney 10-fold CV (Part 2, 53:15): Tree AUC 0.924 (CA 85.7%), CN2 AUC 0.948 (CA 83.5%)—vastly stronger than lung lifestyle data!</span>
+          <span class="zoom-hint"><span class="zh">點擊放大</span><span class="en">Click to zoom</span></span>
+        </figcaption>
+      </figure>
+
+      <div class="note good">
+        <p><strong class="tag zh">✅ 寫進報告的黃金對比句</strong><strong class="tag en">✅ High-Scoring Contrast Sentence</strong>
+        <span class="zh">「肺癌表是受訪者自填的生活習慣，雜訊多且高度共線，模型 AUC 僅 0.60 左右；而腎臟病表直接測量腎科醫師診斷所用的血清免疫與腎功能指標（Anti-PLA2R、C4、C3、尿蛋白、肌酐），因此決策樹與 CN2 規則皆能達到 AUC &gt; 0.92 的優異區分力。」</span>
+        <span class="en">"Unlike the noisy, collinear lifestyle survey in Lung Cancer (AUC ~0.60), the Kidney panel directly measures diagnostic serology assays (Anti-PLA2R, C4, C3, urine protein, creatinine), enabling Tree and CN2 to surpass AUC 0.92."</span></p>
+      </div>
+
+      <!-- SECTION 5: CASE C EARLY GASTRIC CANCER -->
+      <h2 id="gastric">
+        <span class="section-badge gold">CASE C</span>
+        <span class="zh">案例 C · 早期胃癌（Early Gastric Cancer）：從內視鏡影像量出來的幾何表格</span>
+        <span class="en">Case C · Early Gastric Cancer (Endoscopic Lesion Morphometry)</span>
+      </h2>
+      <p class="zh">
+        <strong>錄影 Part 3（有效長度 47:22）</strong>。這個案例是練習五與練習六的<strong>橋樑</strong>：老師一開始先打開一張胃黏膜內視鏡照片（<code>NEC</code> 資料夾），讓你明白 <code>EarlyGastricCancer.csv</code> 裡的 <strong>7,710 列</strong>並不是 7,710 位病人，而是 ImageJ 從內視鏡圖片上量出來的 <strong>7,710 個病灶區域幾何測量值</strong>（4,758 筆 <code>NEC</code> 非早期癌 vs 2,952 筆 <code>EC</code> 早期癌，多數類基線 61.7%）。
+      </p>
+      <p class="en">
+        <strong>Recording Part 3 (47:22)</strong> bridges Exercise 5 and Exercise 6: the <strong>7,710 rows</strong> (4,758 <code>NEC</code> vs 2,952 <code>EC</code>, majority baseline 61.7%) are NOT patients—they are ImageJ shape measurements extracted from endoscopic mucosal stills.
+      </p>
+
+      <div class="grid">
+        <figure style="margin:0">
+          <img src="assets/figures/ex5/gastric-image.jpg" alt="Endoscopic still from the NEC image folder">
+          <figcaption>
+            <span class="zh">內視鏡黏膜原圖（Part 3 第 3 分鐘）：CSV 的每一列都是從這類影像量測出的面積、周長、圓度與直徑。</span>
+            <span class="en">Endoscopic mucosal still (Part 3, ~3 min): each CSV row is a region measured from stills like this.</span>
+            <span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span>
+          </figcaption>
+        </figure>
+        <figure style="margin:0">
+          <img src="assets/figures/ex5/gastric-feret.jpg" alt="ImageJ forum diagram explaining Feret max and Feret min caliper diameter">
+          <figcaption>
+            <span class="zh">老師在第 25 分鐘專門打開的 <strong>Feret 直徑圖解</strong>：<code>Feret max</code> 是最長卡尺跨距，<code>MinFeret</code> 是最窄卡尺跨距（像素）。</span>
+            <span class="en"><strong>Feret diameter diagram</strong> shown at ~25 min: <code>Feret max</code> = longest caliper span; <code>MinFeret</code> = narrowest span (pixels).</span>
+            <span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <ul>
+        <li><span class="zh"><strong>Weka 前處理注意：刪前 2 欄！</strong><code>EarlyGastricCancer.csv</code> 前兩欄是 <code>ROI</code> 與 <code>ClusterNum</code>（識別編號），必須套用 <code>Remove -R 1-2</code>（若是 <code>BinaryClass.csv</code> 則刪第 1 欄 <code>ID</code>）。</span><span class="en"><strong>Weka Preprocess: Remove cols 1–2!</strong> <code>EarlyGastricCancer.csv</code> starts with identifier columns <code>ROI</code> and <code>ClusterNum</code>—apply <code>Remove -R 1-2</code> (or <code>-R 1</code> on <code>BinaryClass.csv</code>).</span></li>
+        <li><span class="zh"><strong>J48 與 Orange 決策樹根節點一致</strong>：第一刀都是 <strong><code>MinFeret ≤ 29.342</code></strong>（接著用 <code>Feret</code>、寬度、周長、堅實度 <code>Solidity</code> 與圓度 <code>Circ.</code>）。翻譯成白話：模型先靠「被測區域是小顆粒還是大區域（像素大小）」分開 EC 與 NEC，而非靠病人症狀！</span><span class="en"><strong>Root Split Agreement</strong>: Both Weka J48 and Orange split first on <strong><code>MinFeret ≤ 29.342</code></strong>, followed by <code>Feret</code>, width, perimeter, solidity, and circularity—separating lesions by geometric size &amp; shape in pixels.</span></li>
+        <li><span class="zh"><strong>SRplot 與 RapidMiner</strong>：SRplot 請使用標籤為 <code>0/1</code> 的 <code>EarlyGastricCancer_BinaryClass.csv</code>；RapidMiner 務必設定 <code>Set Role</code>（<code>Class → label</code>），見下圖。</span><span class="en"><strong>SRplot &amp; RapidMiner</strong>: Use numeric <code>EarlyGastricCancer_BinaryClass.csv</code> for SRplot; set <code>Class → label</code> in RapidMiner's <code>Set Role</code>.</span></li>
+        <li><span class="zh"><strong>Orange 巨樹提醒</strong>：7,710 列連續幾何特徵會讓 Orange 決策樹長到 <strong>2,153 節點、1,077 片葉子</strong>——截圖前務必把深度限縮在 <strong>5 層</strong>；Explain Model 也會一致指向圓度、短軸、Feret / MinFeret、周長與堅實度。</span><span class="en"><strong>Orange Giant Tree</strong>: Continuous morphometry over 7,710 rows creates <strong>2,153 nodes / 1,077 leaves</strong>—set display depth to 5 before screenshotting!</span></li>
+      </ul>
+
+      <div class="grid-3">
+        <figure style="margin:0">
+          <img src="assets/figures/ex5/gastric-tree.jpg" alt="Gastric J48 tree root split on MinFeret 29.342">
+          <figcaption><span class="zh">胃癌 Weka J48：根節點 <code>MinFeret ≤ 29.342</code>。</span><span class="en">Gastric J48: root <code>MinFeret ≤ 29.342</code>.</span><span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span></figcaption>
+        </figure>
+        <figure style="margin:0">
+          <img src="assets/figures/ex5/gastric-role.jpg" alt="RapidMiner Set Role setting Class to label">
+          <figcaption><span class="zh">RapidMiner Set Role：將 <code>Class</code> 設為 <code>label</code>。</span><span class="en">RapidMiner Set Role: <code>Class → label</code>.</span><span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span></figcaption>
+        </figure>
+        <figure style="margin:0">
+          <img src="assets/figures/ex5/gastric-orange.jpg" alt="Orange Tree Viewer limited to depth 5 on gastric morphometry">
+          <figcaption><span class="zh">Orange Tree Viewer（限制深度 5 層，含節點比例提示）。</span><span class="en">Orange Tree Viewer (depth limited to 5).</span><span class="zoom-hint"><span class="zh">放大</span><span class="en">Zoom</span></span></figcaption>
+        </figure>
+      </div>
+
+      <!-- SECTION 6: INTERACTIVE CHECKLIST -->
+      <h2 id="checklist">
+        <span class="section-badge">06</span>
+        <span class="zh">練習五實操與報告自查清單（可互動勾選）</span>
+        <span class="en">Interactive Exercise 5 Lab &amp; Report Checklist</span>
+      </h2>
+      <p class="zh">每完成一步就打勾，左側目錄進度條會自動記錄你的進度；寫報告前可前往 <a href="cheatsheet.html#templates">速查手冊複製報告範本</a>。</p>
+      <p class="en">Check off each step as you complete it (saved in your browser). Grab ready-to-adapt report paragraphs on the <a href="cheatsheet.html#templates">Cheat Sheet</a>.</p>
+
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-check-id="ex5-1"><span><span class="zh">Weka 已透過 Package Manager 安裝 <code>hotSpot</code> 並重新啟動</span><span class="en">Installed <code>hotSpot</code> via Weka Package Manager and restarted</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex5-2"><span><span class="zh">肺癌：完成 <code>NumericToNominal -R last</code>、<code>Remove -R 1</code> 並截圖類別直方圖</span><span class="en">Lung: applied <code>NumericToNominal -R last</code> &amp; <code>Remove -R 1</code>, saved histogram</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex5-3"><span><span class="zh">肺癌：完成 J48 10 折交叉驗證，記錄準確率、Kappa、混淆矩陣並與多數類基線比較</span><span class="en">Lung: ran J48 10-fold CV; recorded accuracy, Kappa, confusion matrix vs majority baseline</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex5-4"><span><span class="zh">肺癌：跑完 CFS + 卡方排序，並用 CFS 子集跑出第二棵精簡樹</span><span class="en">Lung: ran CFS &amp; Chi-squared ranking, plus second J48 on CFS subset</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex5-5"><span><span class="zh">肺癌：完成 3D 散點圖、<code>Discretize (5 bins)</code>、Apriori (<code>car=True</code>) 與 HotSpot 對比</span><span class="en">Lung: saved 3D plot, discretized (5 bins), compared Apriori (<code>car=True</code>) vs HotSpot</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex5-6"><span><span class="zh">肺癌：完成 SRplot 相關熱圖（指出吸煙共線性）與 RapidMiner 卡方權重長條圖</span><span class="en">Lung: generated SRplot heatmap (noting smoking collinearity) &amp; RapidMiner weights</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex5-7"><span><span class="zh">肺癌：Orange 設好 <code>Class = target</code>，截圖 Explain Model（含圖例）與 CN2 vs Tree 10 折結果</span><span class="en">Lung: Orange Explain Model (with legend) &amp; CN2 vs Tree 10-fold comparison</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex5-8"><span><span class="zh">腎臟病：確認使用正確檔案且已移除 <code>ID</code> / <code>Disease_ID</code>，完成 J48（根節點 Anti-PLA2R）與卡方前 5 名</span><span class="en">Kidney: removed <code>ID</code>/<code>Disease_ID</code>, captured J48 (root Anti-PLA2R) &amp; top-5 chi-squared</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex5-9"><span><span class="zh">腎臟病：完成 SRplot、RapidMiner 與 Orange（對比腎病 AUC &gt; 0.92 與肺癌問卷的差異）</span><span class="en">Kidney: completed SRplot, RapidMiner &amp; Orange, contrasting serology AUC &gt; 0.92 vs Lung</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex5-10"><span><span class="zh">早期胃癌：移除前 2 欄（<code>ROI, ClusterNum</code>），截圖 J48 並用一句話解釋 <code>MinFeret ≤ 29.342</code></span><span class="en">Gastric: removed cols 1–2 (<code>ROI, ClusterNum</code>), captured J48 &amp; explained <code>MinFeret ≤ 29.342</code></span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex5-11"><span><span class="zh">早期胃癌：完成 SRplot、RapidMiner（Set Role）與 Orange（Tree 限深 5 層 + Explain Model）</span><span class="en">Gastric: completed SRplot, RapidMiner (Set Role) &amp; Orange (depth-5 tree + Explain Model)</span></span></label></li>
+        <li><label><input type="checkbox" data-check-id="ex5-12"><span><span class="zh">報告撰寫：每個案例皆包含「一列代表什麼、基線對比、跨工具一致特徵、批判提醒與臨床總結」</span><span class="en">Report: every case covers row unit, baseline comparison, cross-tool agreement, caveats &amp; clinical summary</span></span></label></li>
+      </ul>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <a href="index.html">
+          <small><span class="zh">上一頁</span><span class="en">Previous</span></small>
+          <strong><span class="zh">← 總覽與學習路線圖</span><span class="en">← Overview &amp; Roadmap</span></strong>
+        </a>
+        <a href="exercise6.html">
+          <small><span class="zh">下一章</span><span class="en">Next Chapter</span></small>
+          <strong><span class="zh">練習六 · 非結構化病理影像與 QuPath →</span><span class="en">Exercise 6 · Images &amp; QuPath →</span></strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>CISC3017 Bioinformatics · Exercise 5 Structured Data Lab</span>
+    <span><a href="cheatsheet.html#faq"><span class="zh">遇到報錯？查看 10 大排雷 FAQ →</span><span class="en">Hit an error? Check Top 10 FAQ →</span></a></span>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
